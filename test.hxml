@@ -1,0 +1,6 @@
+-cp src
+-cp tests/stubs
+-cp tests
+resources.hxml
+-main DamageSkinTest
+--interp

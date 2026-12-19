@@ -1,0 +1,7 @@
+-lib hlx-runtime
+-D hl-ver=1.16.0
+-cp src
+resources.hxml
+-main damageskin.DamageSkinMod
+-dce full
+-hl build/hlx/mods/damage-skin/damage-skin.hl

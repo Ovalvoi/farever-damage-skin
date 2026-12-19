@@ -1,0 +1,2 @@
+# Embedded into the compiled mod, so it must be the same on every system.
+art/atlas.json text eol=lf

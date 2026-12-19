@@ -1,0 +1,76 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HLX_COMMIT: 1dd1c0dce2a24299d6d5e74fb2aea21b1abafd9a
+  HASHLINK_COMMIT: 04a207d73816132b9f742867e8643f58b02a5afa
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: krdlab/setup-haxe@3437f1adfca98b22815d926271cc39faaf996f25 # v1
+        with:
+          haxe-version: 4.3.7
+      - name: Test
+        run: haxe test.hxml
+      - uses: actions/checkout@v4
+        with:
+          repository: HaxeFoundation/hashlink
+          ref: ${{ env.HASHLINK_COMMIT }}
+          path: .hashlink
+          persist-credentials: false
+      - name: Run the same tests on HashLink
+        env:
+          LD_LIBRARY_PATH: ${{ github.workspace }}/.hashlink
+        run: |
+          make -C .hashlink -j2 hl
+          mkdir -p build
+          haxe -cp src -cp tests/stubs -cp tests resources.hxml -main DamageSkinTest -hl build/test.hl
+          .hashlink/hl build/test.hl
+      - name: Compile
+        run: |
+          mkdir -p "$HOME/haxelib"
+          haxelib setup "$HOME/haxelib"
+          git init -q "$HOME/hlx"
+          git -C "$HOME/hlx" fetch -q --depth 1 https://github.com/hlx-framework/hlx-core.git "$HLX_COMMIT"
+          git -C "$HOME/hlx" checkout -q FETCH_HEAD
+          haxelib dev hlx-runtime "$HOME/hlx/hlx-runtime/src"
+          haxe compile.hxml
+      - name: Package
+        run: |
+          cp configFormats.json build/hlx/mods/damage-skin/
+          cp LICENSE build/hlx/mods/damage-skin/
+          cd build && zip -r farever-damage-skin.zip hlx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: farever-damage-skin
+          path: build/farever-damage-skin.zip
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: farever-damage-skin
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" farever-damage-skin.zip --repo "$GITHUB_REPOSITORY" --verify-tag --title "Damage Skin ${GITHUB_REF_NAME#v}" --generate-notes

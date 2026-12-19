@@ -1,0 +1,12 @@
+build/
+__pycache__/
+.hashlink/
+*.zip
+*.log
+# Files from the game never belong here.
+hlboot.dat
+*.pak
+*.cdb
+CLAUDE.local.md
+.claude/
+.vscode/
