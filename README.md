@@ -9,7 +9,7 @@
 - Multi-hits pop up one after another and cover each other, then rise and fade out.
 - Orange damage, red critical hits with a burst (or a **Violet flame** style), and blue healing.
 - **Colors by damage type:** one color each for Physical, Magic and Raw damage, or the color of the skill's element, such as Fire, Ice or Light. [See all of them](#damage-types).
-- **Damage you take** in red on your left, and **healing you receive** in blue on your right. Critical hits on you get the burst too.
+- **Damage you take** in red, with a minus, on your left, and **healing you receive** in blue, with a plus, on your right. Critical hits on you get the burst too.
 - **The game's own words in the same style:** Dodged!, Perfect Block!, Immune, combat started and ended, experience, and bonus seconds.
 - MISS, GUARD and RESIST word art, in English.
 - **Make it yours:** every kind of text has its own size, position, opacity, time on screen and stacking, and can go back to the game's look.

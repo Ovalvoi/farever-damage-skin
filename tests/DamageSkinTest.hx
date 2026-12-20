@@ -130,6 +130,12 @@ class DamageSkinTest {
         var classic = layout("40");
         near(number[3].x + number[3].glyph.ox * number[3].scale, classic[1].x + classic[1].glyph.ox * classic[1].scale, "Colored numbers are as wide as classic ones");
         eq(typed("40", true)[0].name, "burst", "The burst stays behind the digits");
+        var loss = typed("-407");
+        eq([for (p in loss) if (StringTools.startsWith(p.name, "rim")) p.name].join(" "), "rim/- rim/big/4 rim/0 rim/7", "After a minus, the first digit is still the big one");
+        near(loss[0].x, 0, "The minus counts as part of the number");
+        near(loss[9].y + loss[9].glyph.oy * loss[9].scale, loss[3].y + loss[3].glyph.oy * loss[3].scale, "The digits hang the same with a minus");
+        eq(names("+340", "heal"), "heal/+ heal/big/3 heal/4 heal/0", "Healing can start with a plus");
+        eq(layout("-5"), null, "Only colored numbers have a minus");
         eq(typed("4x"), null, "Unknown characters keep the native display");
     }
 

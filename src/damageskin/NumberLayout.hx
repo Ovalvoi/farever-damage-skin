@@ -8,7 +8,7 @@ typedef Placement = {name:String, glyph:Glyph, x:Float, y:Float, scale:Float, ti
 typedef NumberOptions = {set:String, scale:Float, burst:Bool, label:Bool, ?colors:TypeColors};
 private typedef Layer = {set:String, tint:Int};
 
-/** Turns a number into overlapping sprites: big first digit, then every second digit hanging a little lower. */
+/** Turns a number into overlapping sprites: big first digit, then every second digit hanging a little lower. A plus or minus may come first. */
 class NumberLayout {
     /** Height of an ordinary digit in UI units at 100% scale. */
     public static inline var DIGIT_HEIGHT = 30.0;
@@ -34,11 +34,12 @@ class NumberLayout {
         var scale = options.scale * DIGIT_HEIGHT / atlas.body;
         var drop = atlas.body * DROP * scale;
         var layers = layersOf(options), digits:Array<Placement> = [], x = 0.0, right = 0.0;
+        var start = text.charAt(0) == "-" || text.charAt(0) == "+" ? 1 : 0;
         for (i in 0...text.length) {
             var char = text.charAt(i);
-            var lower = i % 2 == 1 ? drop : 0.0;
+            var lower = i > start && (i - start) % 2 == 1 ? drop : 0.0;
             for (layer in layers) {
-                var name = layer.set + (i == 0 ? "/big/" : "/") + char;
+                var name = layer.set + (i == start ? "/big/" : "/") + char;
                 var glyph = atlas.get(name);
                 if (glyph == null) return null;
                 digits.push({name: name, glyph: glyph, x: x - glyph.ox * scale, y: lower - glyph.oy * scale, scale: scale, tint: layer.tint});

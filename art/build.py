@@ -148,10 +148,14 @@ def sprites():
     result = {}
     for name, style in NUMBERS.items():
         for char in DIGITS:
+            if char == "-" or (char == "+" and name != "heal"):
+                continue  # Only the damage you take has a minus, and that is always colored. Only healing has a plus.
             result[f"{name}/{char}"] = digit(char, style, BODY)
             if char.isdigit():
                 result[f"{name}/big/{char}"] = digit(char, style, BIG)
     for char in DIGITS:
+        if char == "+":
+            continue
         for size, pixels in (("", BODY), ("big/", BIG)) if char.isdigit() else (("", BODY),):
             for layer, sprite in tint_layers(char, pixels).items():
                 result[f"{layer}/{size}{char}"] = sprite

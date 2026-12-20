@@ -169,8 +169,8 @@ class TextsTest {
         var first = write(feed, config, {kind: Taken}, "-85", 500), second = write(feed, config, {kind: Taken}, "-90", 500);
         var heal = write(feed, config, {kind: Received}, "+340", 500);
         eq(first.children[0].visible, false, "The native text is hidden");
-        eq(drawn(first).length, 6, "Damage taken is drawn without its minus");
-        eq(drawn(heal).length, 3, "Healing is drawn without its plus");
+        eq(drawn(first).length, 9, "Damage taken is drawn with its minus");
+        eq(drawn(heal).length, 4, "Healing is drawn with its plus");
         eq(first.children[1].layout.isAbsolute, true, "The line does not move the sprites");
         eq(feed.activeLines.length, 1, "The game no longer animates these lines, only its own");
         eq(first.alpha, 1.0, "The first line shows at once");
@@ -220,7 +220,7 @@ class TextsTest {
         G.reset();
         var config = SkinSettings.defaults(), feed = feedOf(), now = 10000.0;
         var place = (kind:TextKind) -> {
-            var line = write(feed, config, {kind: kind, color: "ended"}, "+111", now += 10);
+            var line = write(feed, config, {kind: kind, color: "ended"}, kind == Taken ? "-111" : "+111", now += 10);
             return {x: (line.children[1].x : Float), y: (line.children[1].y : Float)};
         };
         ok(place(Taken).x < -100, "Damage is on the left");
@@ -248,7 +248,7 @@ class TextsTest {
         var show = (hit:Dynamic) -> drawn(write(feed, config, {kind: Taken, hit: hit}, "-85", now += 10));
         var magic = {affinity: "Magic", skill: "Book", critical: false}, red = atlas.textColors("taken").bottom;
         eq(show(magic)[1].tint, red, "Damage taken is red");
-        eq(show({affinity: "Magic", skill: "Book", critical: true}).length, 7, "Critical hits on you have the burst");
+        eq(show({affinity: "Magic", skill: "Book", critical: true}).length, 10, "Critical hits on you have the burst");
         config.takenColors = SkinSettings.VIOLET;
         eq(show(magic)[1].tint, atlas.textColors("taken violet").bottom, "Damage taken can be violet");
         config.takenColors = SkinSettings.BY_TYPE;

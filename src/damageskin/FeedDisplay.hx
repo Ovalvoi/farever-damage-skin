@@ -58,9 +58,10 @@ class FeedDisplay {
     }
 
     static function number(text:FeedText, written:String, scale:Float, critical:Bool, config:SkinConfig):Null<Array<Placement>> {
-        // The game writes a plus or minus, which the side and color already tell.
-        var digits = written.substr(1), atlas = SkinTexture.metrics(), isDamage = text.kind == Taken;
-        return NumberLayout.number(atlas, config.thousandsSeparators ? NumberLayout.group(digits) : digits, {
+        // The game writes a plus or minus first.
+        var sign = written.charAt(0), digits = written.substr(1), atlas = SkinTexture.metrics(), isDamage = text.kind == Taken;
+        if (config.thousandsSeparators) digits = NumberLayout.group(digits);
+        return NumberLayout.number(atlas, sign + digits, {
             set: "heal",
             scale: scale,
             burst: critical && isDamage,
