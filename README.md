@@ -14,6 +14,7 @@
 - MISS, GUARD and RESIST word art, in English.
 - **Make it yours:** every kind of text has its own size, position, opacity, time on screen and stacking, and can go back to the game's look.
 - **Show examples:** shows every text around your character, so you can see your settings without a fight.
+- **Settings inside the game:** one page in Mod Settings, sorted by kind of text, with an explanation on most options. No files to edit.
 - **Zen mode:** hides floating combat numbers and words, for a clean screen. Experience gains stay visible, and you choose what else does.
 - **Farever default numbers:** one click brings the original look back.
 - Optional CRITICAL label and thousands separators.
