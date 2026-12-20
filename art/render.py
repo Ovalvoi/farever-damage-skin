@@ -79,9 +79,9 @@ def sticker(mask, top, body, style, rim_scale=1.0, seed=1):
     return downsample(over(canvas, fill, mask.astype(float)))
 
 
-def color_mask(mask, top, body, fades):
+def color_mask(mask, top, body, fades, rim_scale=1.0):
     """The fill of `sticker` alone in white, for coloring later. `fades` makes it vanish towards the bottom."""
-    mask = soften(mask, 1.6 * SS)
+    mask = soften(mask, 1.6 * SS * rim_scale)
     rows = np.clip((np.arange(mask.shape[0]) - top) / body, 0, 1)
     strength = (1 - rows)[:, None] if fades else 1.0
     return downsample(over(np.zeros(mask.shape + (4,)), np.array([255, 255, 255.0]), mask * strength))

@@ -3,16 +3,29 @@ package damageskin;
 import damageskin.DamageColors.DamageKind;
 import damageskin.GameAccess as G;
 
-/** Reads the kind of damage from a native damage number. */
+/** Reads the kind of damage from the game. */
 class DamageKinds {
     static var elements:Map<String, String> = [];
 
-    public static function of(display:Dynamic):DamageKind {
-        var affinity = G.field(display, "affinity");
+    public static function of(display:Dynamic):DamageKind
+        return kind(G.field(display, "affinity"), G.field(display, "dmg"));
+
+    /** The kind of a hit that has no floating number. A hit that cannot be read has no known kind. */
+    public static function ofHit(hit:Dynamic):DamageKind {
+        if (hit == null) return kind(null, null);
+        var affinity:Dynamic = null;
+        try {
+            var id = G.text(G.call("st.skill.DamageInfo", "get_affinity", hit));
+            if (id != "") affinity = G.record("affinity", id);
+        } catch (error:Dynamic) SkinDisplay.report(error);
+        return kind(affinity, hit);
+    }
+
+    static function kind(affinity:Dynamic, hit:Dynamic):DamageKind {
         return {
             id: G.text(G.field(affinity, "id")),
             parent: G.text(G.field(affinity, "parent")),
-            element: element(G.text(G.field(G.field(display, "dmg"), "skill")))
+            element: element(G.text(G.field(hit, "skill")))
         };
     }
 

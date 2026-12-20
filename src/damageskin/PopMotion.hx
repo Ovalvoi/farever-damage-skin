@@ -2,9 +2,7 @@ package damageskin;
 
 /** Appear at full size, rise at a constant speed, stay solid for the first half and fade during the second. */
 class PopMotion {
-    public static inline var SOLID = 0.5;
-    public static inline var DURATION = 1.0;
-    /** Distances are relative to the digit height. */
+    /** Distances are relative to the digit height, also for words. */
     static inline var RISE = 1.33;
     static inline var START = 0.4;
     /** The rims reach further than this, so each line covers the top of the one below. */
@@ -14,9 +12,10 @@ class PopMotion {
     static final SWAY = [0.0, 0.25, -0.2, 0.1, -0.1];
 
     /** Negative times are before the line appears. */
-    public static function alpha(time:Float):Float {
-        if (time < 0 || time >= DURATION) return 0;
-        return time <= SOLID ? 1 : (DURATION - time) / (DURATION - SOLID);
+    public static function alpha(time:Float, seconds:Float):Float {
+        if (time < 0 || time >= seconds) return 0;
+        var solid = seconds / 2;
+        return time <= solid ? 1 : (seconds - time) / (seconds - solid);
     }
 
     /** Vertical position after a whole cluster has been rising for `time`. */

@@ -9,19 +9,43 @@
 - Multi-hits pop up one after another and cover each other, then rise and fade out.
 - Orange damage, red critical hits with a burst (or a **Violet flame** style), and blue healing.
 - **Colors by damage type:** one color each for Physical, Magic and Raw damage, or the color of the skill's element, such as Fire, Ice or Light. [See all of them](#damage-types).
+- **Damage you take** in red on your left, and **healing you receive** in blue on your right. Critical hits on you get the burst too.
+- **The game's own words in the same style:** Dodged!, Perfect Block!, Immune, combat started and ended, experience, and bonus seconds.
 - MISS, GUARD and RESIST word art, in English.
-- **Height above target:** numbers start above the target's head, and a slider moves them up to ten digits higher.
+- **Make it yours:** every kind of text has its own size, position, opacity, time on screen and stacking, and can go back to the game's look.
+- **Show examples:** shows every text around your character, so you can see your settings without a fight.
 - **Zen mode:** hides floating combat numbers and words, for a clean screen. Experience gains stay visible, and you choose what else does.
 - **Farever default numbers:** one click brings the original look back.
-- Optional CRITICAL label, thousands separators, and sizes from 50% to 200%.
+- Optional CRITICAL label and thousands separators.
 
-Only the look changes. Amounts, and which hits are shown, stay the game's own. Damage and healing you receive still use the game's feed next to your character. Zen mode also hides that feed and the bonus seconds in timed events; each has its own switch. Health bars, cast bars and skill effects stay.
+Only the look changes. Amounts, and which hits are shown, stay the game's own. Health bars, cast bars and skill effects stay.
+
+## Messages
+
+![The game's messages in the style of the numbers](art/texts.png)
+
+These use your game's language. The letters cover English, French, German, Spanish, Portuguese and Polish. In Russian, Chinese, Japanese and Korean the words keep the game's font; numbers always get the skin.
+
+## Settings
+
+Each kind of text has the same settings: damage you deal, damage you take, healing you give, healing you receive, words on targets, words on you, experience, and combat messages.
+
+| Setting | What it does |
+| --- | --- |
+| Use this skin | Off brings back the game's own look and place for this kind. |
+| Size | 50% to 200%, on top of the size of everything. |
+| Move left or right (X), down or up (Y) | Distance from the usual place. 0 is the usual place. |
+| Opacity | 10% to 100%. |
+| Seconds on screen | Half a second to three seconds. |
+| Stack | Several at once appear one above the other. |
+
+Settings from older versions are kept, including the height above the target.
 
 ## Damage types
 
 ![One number in the colors of each damage type](art/damage-types.png)
 
-Numbers are orange until you choose **Damage type** or **Element** under **Colors** in the settings.
+The damage you deal is orange and the damage you take is red until you choose **Damage type** or **Element** under **Colors** in the settings. The damage you take can also be violet.
 
 - **Damage type** uses the game's three types: Raw, Physical and Magic.
 - **Element** uses the element of the skill that hit. Skills without one show their damage type. Farever counts most fire or ice damage as plain Magic, so this option looks at the skill, not only at the hit.
@@ -60,7 +84,7 @@ Copy `build/hlx` and then `configFormats.json` (into `hlx/mods/damage-skin`) to 
 
 ![Sprite sheet](art/sprite-sheet.png)
 
-`art/build.py` draws everything: run `python art/build.py` (needs Pillow, numpy and scipy). The digits are original vector shapes. Word art uses [Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy) under the Apache License 2.0, included in `art/`. No artwork is taken from another game.
+`art/build.py` draws everything: run `python art/build.py` (needs Pillow, numpy and scipy). The digits are original vector shapes. Words use [Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy) under the Apache License 2.0, included in `art/`. No artwork is taken from another game.
 
 ## Contributing
 

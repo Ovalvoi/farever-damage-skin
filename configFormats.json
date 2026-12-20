@@ -4,50 +4,33 @@
   "configs": [
     { "type": "title", "label": "General" },
     {
-      "key": "zenMode",
+      "key": "fareverDefault",
       "type": "checkbox",
-      "label": "Zen mode",
+      "label": "Farever default look",
       "tooltip": {
         "enabled": true,
-        "tooltipText": "A clean screen: hides floating combat numbers and words. Choose what it hides at the bottom of this page. Your other settings are kept."
+        "tooltipText": "Shows Farever's original numbers and words everywhere. Click again to bring Damage Skin back. Your other settings are kept."
       }
     },
     {
-      "key": "fareverDefault",
+      "key": "showExamples",
       "type": "checkbox",
-      "label": "Farever default numbers",
+      "label": "Show examples",
       "tooltip": {
         "enabled": true,
-        "tooltipText": "Shows Farever's original numbers and words. Click again to bring Damage Skin back. Your other settings are kept."
+        "tooltipText": "Shows an example of every text around your character for a minute, so you can see what your settings do. If this window hides them, close it and look. Turns itself off."
       }
     },
     {
       "key": "scale",
       "type": "slider",
-      "label": "Size (%)",
+      "label": "Size of everything (%)",
       "min": 50,
       "max": 200,
-      "step": 5
-    },
-    {
-      "key": "height",
-      "type": "slider",
-      "label": "Height above target",
-      "min": 0,
-      "max": 20,
-      "step": 1,
+      "step": 5,
       "tooltip": {
         "enabled": true,
-        "tooltipText": "How far above the target numbers and words start. At 0 they start right above its head."
-      }
-    },
-    {
-      "key": "stackHits",
-      "type": "checkbox",
-      "label": "Stack multiple hits",
-      "tooltip": {
-        "enabled": true,
-        "tooltipText": "Hits that land together appear one after another in a column above the target. Turn this off to scatter numbers around the target like the base game."
+        "tooltipText": "Each kind of text also has a size of its own."
       }
     },
     {
@@ -59,11 +42,44 @@
         "tooltipText": "Shows 1,234,567 instead of 1234567."
       }
     },
-    { "type": "title", "label": "Colors" },
+    { "type": "title", "label": "Zen mode" },
+    {
+      "key": "zenMode",
+      "type": "checkbox",
+      "label": "Zen mode",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "A clean screen: hides the floating numbers and words chosen below. Your other settings are kept."
+      }
+    },
+    { "key": "zenDamage", "type": "checkbox", "label": "Hide damage you deal" },
+    { "key": "zenHealing", "type": "checkbox", "label": "Hide healing you give" },
+    { "key": "zenWords", "type": "checkbox", "label": "Hide words such as MISS and Immune" },
+    {
+      "key": "zenFeed",
+      "type": "checkbox",
+      "label": "Hide the texts next to you",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Damage and healing you receive, your dodges and blocks, and combat started or ended."
+      }
+    },
+    { "key": "zenExperience", "type": "checkbox", "label": "Hide experience (XP)" },
+    { "key": "zenTimers", "type": "checkbox", "label": "Hide bonus seconds in timed events" },
+    { "type": "title", "label": "Damage you deal" },
+    {
+      "key": "dealtOn",
+      "type": "checkbox",
+      "label": "Use this skin",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Turn this off to get the game's own look and place back for these."
+      }
+    },
     {
       "key": "numberColors",
       "type": "dropdown",
-      "label": "Damage numbers",
+      "label": "Colors",
       "options": ["Classic", "Damage type", "Element"],
       "tooltip": {
         "enabled": true,
@@ -71,47 +87,557 @@
       }
     },
     {
-      "key": "colorCriticals",
-      "type": "checkbox",
-      "label": "Color critical hits too",
+      "key": "dealtSize",
+      "type": "slider",
+      "label": "Size (%)",
+      "min": 50,
+      "max": 200,
+      "step": 5
+    },
+    {
+      "key": "dealtX",
+      "type": "slider",
+      "label": "Move left or right (X)",
+      "min": -600,
+      "max": 600,
+      "step": 10,
       "tooltip": {
         "enabled": true,
-        "tooltipText": "Critical hits keep their size and burst, in the color of their damage. Turn this off to use the critical hit style below instead. Does nothing with Classic colors."
+        "tooltipText": "0 is the usual place. Negative numbers move it left, positive numbers right."
       }
     },
-    { "type": "title", "label": "Critical hits" },
+    {
+      "key": "dealtY",
+      "type": "slider",
+      "label": "Move down or up (Y)",
+      "min": -400,
+      "max": 400,
+      "step": 5,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it down, positive numbers up."
+      }
+    },
+    {
+      "key": "dealtOpacity",
+      "type": "slider",
+      "label": "Opacity (%)",
+      "min": 10,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "dealtSeconds",
+      "type": "slider",
+      "label": "Seconds on screen",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "key": "dealtStack",
+      "type": "checkbox",
+      "label": "Stack",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Several at once appear one after another in a column. Turn this off to scatter them around the target like the base game."
+      }
+    },
+    { "type": "title", "label": "Critical hits you deal" },
     {
       "key": "criticalStyle",
       "type": "dropdown",
       "label": "Style",
       "options": ["Classic", "Violet flame"]
     },
+    {
+      "key": "colorCriticals",
+      "type": "checkbox",
+      "label": "Color critical hits too",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Critical hits keep their size and burst, in the color of their damage. Turn this off to use the style above instead. Does nothing with Classic colors."
+      }
+    },
     { "key": "criticalLabel", "type": "checkbox", "label": "Show CRITICAL above the number" },
-    { "type": "title", "label": "Other numbers and words" },
-    { "key": "healing", "type": "checkbox", "label": "Healing numbers" },
+    { "type": "title", "label": "Damage you take" },
     {
-      "key": "statusWords",
+      "key": "takenOn",
       "type": "checkbox",
-      "label": "MISS, GUARD and RESIST",
+      "label": "Use this skin",
       "tooltip": {
         "enabled": true,
-        "tooltipText": "Replaces the game's text for misses, dodges, blocks and invulnerable targets. The art is English only; turn this off to keep your game language."
+        "tooltipText": "Turn this off to get the game's own look and place back for these."
       }
     },
-    { "type": "title", "label": "Zen mode hides" },
-    { "key": "zenDamage", "type": "checkbox", "label": "Damage numbers" },
-    { "key": "zenHealing", "type": "checkbox", "label": "Healing numbers" },
-    { "key": "zenWords", "type": "checkbox", "label": "Words such as MISS and CRITICAL" },
     {
-      "key": "zenFeed",
-      "type": "checkbox",
-      "label": "Damage and healing you receive",
+      "key": "takenColors",
+      "type": "dropdown",
+      "label": "Colors",
+      "options": ["Red", "Violet", "Damage type", "Element"],
       "tooltip": {
         "enabled": true,
-        "tooltipText": "The game's feed next to your character, with its combat messages."
+        "tooltipText": "Damage type and Element use the same colors as the damage you deal. Damage without a type is red."
       }
     },
-    { "key": "zenExperience", "type": "checkbox", "label": "Experience (XP) numbers" },
-    { "key": "zenTimers", "type": "checkbox", "label": "Bonus seconds in timed events" }
+    {
+      "key": "takenSize",
+      "type": "slider",
+      "label": "Size (%)",
+      "min": 50,
+      "max": 200,
+      "step": 5
+    },
+    {
+      "key": "takenX",
+      "type": "slider",
+      "label": "Move left or right (X)",
+      "min": -600,
+      "max": 600,
+      "step": 10,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it left, positive numbers right."
+      }
+    },
+    {
+      "key": "takenY",
+      "type": "slider",
+      "label": "Move down or up (Y)",
+      "min": -400,
+      "max": 400,
+      "step": 5,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it down, positive numbers up."
+      }
+    },
+    {
+      "key": "takenOpacity",
+      "type": "slider",
+      "label": "Opacity (%)",
+      "min": 10,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "takenSeconds",
+      "type": "slider",
+      "label": "Seconds on screen",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "key": "takenStack",
+      "type": "checkbox",
+      "label": "Stack",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Several at once appear one after another in a column. Turn this off to show them all in the same place."
+      }
+    },
+    { "type": "title", "label": "Healing you receive" },
+    {
+      "key": "receivedOn",
+      "type": "checkbox",
+      "label": "Use this skin",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Turn this off to get the game's own look and place back for these."
+      }
+    },
+    {
+      "key": "receivedSize",
+      "type": "slider",
+      "label": "Size (%)",
+      "min": 50,
+      "max": 200,
+      "step": 5
+    },
+    {
+      "key": "receivedX",
+      "type": "slider",
+      "label": "Move left or right (X)",
+      "min": -600,
+      "max": 600,
+      "step": 10,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it left, positive numbers right."
+      }
+    },
+    {
+      "key": "receivedY",
+      "type": "slider",
+      "label": "Move down or up (Y)",
+      "min": -400,
+      "max": 400,
+      "step": 5,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it down, positive numbers up."
+      }
+    },
+    {
+      "key": "receivedOpacity",
+      "type": "slider",
+      "label": "Opacity (%)",
+      "min": 10,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "receivedSeconds",
+      "type": "slider",
+      "label": "Seconds on screen",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "key": "receivedStack",
+      "type": "checkbox",
+      "label": "Stack",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Several at once appear one after another in a column. Turn this off to show them all in the same place."
+      }
+    },
+    { "type": "title", "label": "Healing you give" },
+    {
+      "key": "healedOn",
+      "type": "checkbox",
+      "label": "Use this skin",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Turn this off to get the game's own look and place back for these."
+      }
+    },
+    {
+      "key": "healedSize",
+      "type": "slider",
+      "label": "Size (%)",
+      "min": 50,
+      "max": 200,
+      "step": 5
+    },
+    {
+      "key": "healedX",
+      "type": "slider",
+      "label": "Move left or right (X)",
+      "min": -600,
+      "max": 600,
+      "step": 10,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it left, positive numbers right."
+      }
+    },
+    {
+      "key": "healedY",
+      "type": "slider",
+      "label": "Move down or up (Y)",
+      "min": -400,
+      "max": 400,
+      "step": 5,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it down, positive numbers up."
+      }
+    },
+    {
+      "key": "healedOpacity",
+      "type": "slider",
+      "label": "Opacity (%)",
+      "min": 10,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "healedSeconds",
+      "type": "slider",
+      "label": "Seconds on screen",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "key": "healedStack",
+      "type": "checkbox",
+      "label": "Stack",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Several at once appear one after another in a column. Turn this off to scatter them around the target like the base game."
+      }
+    },
+    { "type": "title", "label": "Words on targets" },
+    {
+      "key": "targetWordsOn",
+      "type": "checkbox",
+      "label": "Use this skin",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "MISS, GUARD and RESIST in English art, and Immune in your game's language. Turn this off to get the game's own look back."
+      }
+    },
+    {
+      "key": "targetWordsSize",
+      "type": "slider",
+      "label": "Size (%)",
+      "min": 50,
+      "max": 200,
+      "step": 5
+    },
+    {
+      "key": "targetWordsX",
+      "type": "slider",
+      "label": "Move left or right (X)",
+      "min": -600,
+      "max": 600,
+      "step": 10,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it left, positive numbers right."
+      }
+    },
+    {
+      "key": "targetWordsY",
+      "type": "slider",
+      "label": "Move down or up (Y)",
+      "min": -400,
+      "max": 400,
+      "step": 5,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it down, positive numbers up."
+      }
+    },
+    {
+      "key": "targetWordsOpacity",
+      "type": "slider",
+      "label": "Opacity (%)",
+      "min": 10,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "targetWordsSeconds",
+      "type": "slider",
+      "label": "Seconds on screen",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "key": "targetWordsStack",
+      "type": "checkbox",
+      "label": "Stack",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Several at once appear one after another in a column. Turn this off to show them all in the same place."
+      }
+    },
+    { "type": "title", "label": "Words on you" },
+    {
+      "key": "ownWordsOn",
+      "type": "checkbox",
+      "label": "Use this skin",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Your dodges and perfect blocks, in your game's language. Languages with other letters, such as Japanese, keep the game's font."
+      }
+    },
+    {
+      "key": "ownWordsSize",
+      "type": "slider",
+      "label": "Size (%)",
+      "min": 50,
+      "max": 200,
+      "step": 5
+    },
+    {
+      "key": "ownWordsX",
+      "type": "slider",
+      "label": "Move left or right (X)",
+      "min": -600,
+      "max": 600,
+      "step": 10,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it left, positive numbers right."
+      }
+    },
+    {
+      "key": "ownWordsY",
+      "type": "slider",
+      "label": "Move down or up (Y)",
+      "min": -400,
+      "max": 400,
+      "step": 5,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it down, positive numbers up."
+      }
+    },
+    {
+      "key": "ownWordsOpacity",
+      "type": "slider",
+      "label": "Opacity (%)",
+      "min": 10,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "ownWordsSeconds",
+      "type": "slider",
+      "label": "Seconds on screen",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "key": "ownWordsStack",
+      "type": "checkbox",
+      "label": "Stack",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Several at once appear one after another in a column. Turn this off to show them all in the same place."
+      }
+    },
+    { "type": "title", "label": "Experience" },
+    {
+      "key": "xpOn",
+      "type": "checkbox",
+      "label": "Use this skin",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Turn this off to get the game's own look and place back for these."
+      }
+    },
+    {
+      "key": "xpSize",
+      "type": "slider",
+      "label": "Size (%)",
+      "min": 50,
+      "max": 200,
+      "step": 5
+    },
+    {
+      "key": "xpX",
+      "type": "slider",
+      "label": "Move left or right (X)",
+      "min": -600,
+      "max": 600,
+      "step": 10,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it left, positive numbers right."
+      }
+    },
+    {
+      "key": "xpY",
+      "type": "slider",
+      "label": "Move down or up (Y)",
+      "min": -400,
+      "max": 400,
+      "step": 5,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it down, positive numbers up."
+      }
+    },
+    {
+      "key": "xpOpacity",
+      "type": "slider",
+      "label": "Opacity (%)",
+      "min": 10,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "xpSeconds",
+      "type": "slider",
+      "label": "Seconds on screen",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "key": "xpStack",
+      "type": "checkbox",
+      "label": "Stack",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Several at once appear one after another in a column. Turn this off to scatter them around their place like the base game."
+      }
+    },
+    { "type": "title", "label": "Combat messages" },
+    {
+      "key": "messagesOn",
+      "type": "checkbox",
+      "label": "Use this skin",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Combat started, combat ended and bonus seconds, in your game's language. Languages with other letters, such as Japanese, keep the game's font."
+      }
+    },
+    {
+      "key": "messagesSize",
+      "type": "slider",
+      "label": "Size (%)",
+      "min": 50,
+      "max": 200,
+      "step": 5
+    },
+    {
+      "key": "messagesX",
+      "type": "slider",
+      "label": "Move left or right (X)",
+      "min": -600,
+      "max": 600,
+      "step": 10,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it left, positive numbers right."
+      }
+    },
+    {
+      "key": "messagesY",
+      "type": "slider",
+      "label": "Move down or up (Y)",
+      "min": -400,
+      "max": 400,
+      "step": 5,
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "0 is the usual place. Negative numbers move it down, positive numbers up."
+      }
+    },
+    {
+      "key": "messagesOpacity",
+      "type": "slider",
+      "label": "Opacity (%)",
+      "min": 10,
+      "max": 100,
+      "step": 5
+    },
+    {
+      "key": "messagesSeconds",
+      "type": "slider",
+      "label": "Seconds on screen",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "key": "messagesStack",
+      "type": "checkbox",
+      "label": "Stack",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Several at once appear one after another in a column. Turn this off to show them all in the same place."
+      }
+    }
   ]
 }

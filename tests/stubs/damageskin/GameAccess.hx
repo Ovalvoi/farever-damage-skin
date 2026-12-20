@@ -11,7 +11,10 @@ class GameAccess {
     /** The game's skill data by id. */
     public static var skills:Map<String, Dynamic> = [];
 
-    public static function reset():Void { updates = []; failOn = ""; units = []; skills = []; }
+    /** The game's damage types by id. */
+    public static var affinities:Map<String, Dynamic> = [];
+
+    public static function reset():Void { updates = []; failOn = ""; units = []; skills = []; affinities = []; }
 
     public static function field(object:Dynamic, name:String):Dynamic
         return object == null ? null : Reflect.field(object, name);
@@ -29,7 +32,7 @@ class GameAccess {
 
     public static function record(sheet:String, id:String):Dynamic {
         if (failOn == sheet) throw "Simulated failure in " + sheet;
-        return skills[id];
+        return sheet == "affinity" ? affinities[id] : skills[id];
     }
 
     public static function items(list:Dynamic):Array<Dynamic> return list == null ? [] : list;
@@ -56,6 +59,11 @@ class GameAccess {
             case "h2d.TileGroup.addTransform": object.drawn.push({x: args[0], y: args[1], scale: args[2], tile: args[5], tint: object.color});
             case "h2d.TileGroup.setDefaultColor": object.color = args[0];
             case "h2d.Object.addChild": object.children.push(args[0]);
+            case "h2d.Object.remove": object.gone = true;
+            case "h2d.Flow.getProperties": return args[0].layout = {isAbsolute: false};
+            case "h2d.FlowProperties.set_isAbsolute": object.isAbsolute = args[0];
+            case "hl.types.ArrayObj.remove": (object : Array<Dynamic>).remove(args[0]);
+            case "st.skill.DamageInfo.get_affinity": return object.affinity;
             case "h2d.Object.set_visible": object.visible = args[0];
             case "h2d.Object.setPosition": object.x = args[0]; object.y = args[1];
             case "h2d.Object.setScale": object.scaleX = object.scaleY = args[0];

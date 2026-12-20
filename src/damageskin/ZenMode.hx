@@ -28,6 +28,8 @@ class ZenMode {
 
     /** A line of the feed next to your own character. The feed animates its opacity, so use visibility. */
     public static function feed(line:Dynamic, config:SkinConfig):Void {
-        if (config.zenMode && config.zenFeed && line != null) G.call("h2d.Object", "set_visible", line, [false]);
+        if (hidesFeed(config) && line != null) G.call("h2d.Object", "set_visible", line, [false]);
     }
+
+    public static function hidesFeed(config:SkinConfig):Bool return config.zenMode && config.zenFeed;
 }

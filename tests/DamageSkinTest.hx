@@ -8,19 +8,20 @@ import damageskin.SkinDisplay;
 import damageskin.SkinSettings;
 import damageskin.SkinTexture;
 import damageskin.TargetHeight;
+import damageskin.TextKind;
 import damageskin.ZenMode;
 
 class DamageSkinTest {
     static var checks = 0;
-    static var atlas:SkinAtlas;
+    public static var atlas:SkinAtlas;
 
-    static function eq(actual:Dynamic, expected:Dynamic, message:String):Void {
+    public static function eq(actual:Dynamic, expected:Dynamic, message:String):Void {
         checks++;
         if (actual != expected) throw '$message: expected $expected, got $actual';
     }
-    static function ok(value:Bool, message:String):Void eq(value, true, message);
+    public static function ok(value:Bool, message:String):Void eq(value, true, message);
 
-    static function layout(text:String, set = "normal", scale = 1.0, burst = false, label = false):Array<Placement>
+    public static function layout(text:String, set = "normal", scale = 1.0, burst = false, label = false):Array<Placement>
         return NumberLayout.number(atlas, text, {set: set, scale: scale, burst: burst, label: label});
     static function names(text:String, set = "normal", burst = false, label = false):String
         return [for (p in layout(text, set, 1.0, burst, label)) p.name].join(" ");
@@ -40,6 +41,7 @@ class DamageSkinTest {
         testHeight();
         testZen();
         testZenChoices();
+        TextsTest.run();
         testFailures();
         testBrokenTexture();
         trace('Damage skin checks passed ($checks checks)');
@@ -136,50 +138,52 @@ class DamageSkinTest {
             eq(NumberLayout.group(pair[0]), pair[1], "Thousands separators");
     }
 
-    static function near(actual:Float, expected:Float, message:String):Void
+    public static function near(actual:Float, expected:Float, message:String):Void
         ok(Math.abs(actual - expected) < 0.001, '$message: expected $expected, got $actual');
 
     static function rows(stack:HitStack, target:String, start:Float, gap:Float, count:Int):String
-        return [for (i in 0...count) stack.take(target, start + i * gap, 1).row].join("");
+        return [for (i in 0...count) stack.take(target, start + i * gap, 1, 1).row].join("");
 
     static function testStack():Void {
         var stack = new HitStack();
         for (i in 0...5) {
-            var line = stack.take("a", 1, 10);
+            var line = stack.take("a", 1, 10, 1);
             eq(line.row, i, "Simultaneous hits climb row by row");
             near(line.wait, i * HitStack.DELAY, "Each line appears a moment after the one below");
             near(line.lift, i * 10, "Each line sits on top of the ones below");
             near(line.drift, i * HitStack.DELAY, "The whole cluster rises together");
         }
-        var other = stack.take("b", 1, 10);
+        var other = stack.take("b", 1, 10, 1);
         eq(other.row, 0, "Each target has its own cluster");
         near(other.wait, 0, "Other targets do not wait");
-        stack.take("late", 5, 10);
-        var late = stack.take("late", 5 + HitStack.DELAY + 0.05, 10);
+        stack.take("late", 5, 10, 1);
+        var late = stack.take("late", 5 + HitStack.DELAY + 0.05, 10, 1);
         eq(late.row, 1, "A slightly later hit joins the cluster");
         near(late.wait, 0, "Hits that are already spaced out are not delayed further");
         eq(rows(stack, "slow", 10, HitStack.GAP + 0.05, 4), "0000", "Separate attacks start at the bottom");
         eq(rows(stack, "steady", 20, 0.25, 9), "012301230", "A long barrage returns to the target");
-        for (_ in 0...6) stack.take("combo", 25, 10);
-        var next = stack.take("combo", 25.4, 10);
+        for (_ in 0...6) stack.take("combo", 25, 10, 1);
+        var next = stack.take("combo", 25.4, 10, 1);
         eq(next.row, 0, "A new attack does not join a combo that is still appearing");
         near(next.wait, 0, "A new attack does not wait for an older combo");
-        var flood = [for (_ in 0...200) stack.take("flood", 30, 1)];
+        var flood = [for (_ in 0...200) stack.take("flood", 30, 1, 1)];
         for (line in flood) ok(line.row < HitStack.ROWS && line.wait <= HitStack.MAX_WAIT + 0.001, "A flood of hits stays bounded");
-        var back = stack.take("slow", 1, 10);
+        var back = stack.take("slow", 1, 10, 1);
         eq(back.row, 0, "A clock moving backwards starts over");
         near(back.wait, 0, "A clock moving backwards does not block new lines");
-        for (i in 0...500) stack.take("target" + i, 100 + i, 1);
+        for (i in 0...500) stack.take("target" + i, 100 + i, 1, 1);
         ok(stack.size() <= 65, "Old targets are forgotten");
     }
 
     static function testMotion():Void {
-        eq(PopMotion.alpha(-0.01), 0.0, "Waiting lines are invisible");
-        eq(PopMotion.alpha(0), 1.0, "Lines appear instantly");
-        eq(PopMotion.alpha(PopMotion.SOLID), 1.0, "Lines are solid for the first half");
-        near(PopMotion.alpha(0.75), 0.5, "The fade is linear");
-        eq(PopMotion.alpha(PopMotion.DURATION), 0.0, "Lines end invisible");
-        eq(PopMotion.alpha(5), 0.0, "Lines stay gone");
+        eq(PopMotion.alpha(-0.01, 1), 0.0, "Waiting lines are invisible");
+        eq(PopMotion.alpha(0, 1), 1.0, "Lines appear instantly");
+        eq(PopMotion.alpha(0.5, 1), 1.0, "Lines are solid for the first half");
+        near(PopMotion.alpha(0.75, 1), 0.5, "The fade is linear");
+        eq(PopMotion.alpha(1, 1), 0.0, "Lines end invisible");
+        eq(PopMotion.alpha(5, 1), 0.0, "Lines stay gone");
+        eq(PopMotion.alpha(1, 2), 1.0, "Lines that stay longer are solid for longer");
+        near(PopMotion.alpha(1.5, 2), 0.5, "Their fade takes longer as well");
         near(PopMotion.rise(0.2, 1) - PopMotion.rise(0.1, 1), PopMotion.rise(0.9, 1) - PopMotion.rise(0.8, 1), "The speed is constant");
         ok(PopMotion.rise(0.5, 1) < PopMotion.rise(0, 1), "Lines rise");
         near(PopMotion.rise(0.5, 2), PopMotion.rise(0.5, 1) * 2, "Motion grows with the size setting");
@@ -191,16 +195,31 @@ class DamageSkinTest {
         ok(glyph.h * size > PopMotion.lineHeight(1, false), "Lines overlap");
     }
 
+    /** Another valid value for a setting. */
+    static function another(field:String, value:Dynamic):Dynamic {
+        if (Std.isOfType(value, Bool)) return value == false;
+        if (Std.isOfType(value, String)) return SkinSettings.CHOICES[field][1];
+        return StringTools.endsWith(field, "Seconds") ? 2.5 : 70;
+    }
+
+    /** A control that offers more than `normalize` accepts would seem to ignore the player. */
+    static function checkControl(entry:Dynamic):Void {
+        var key:String = entry.key;
+        if (entry.type == "dropdown") eq((entry.options : Array<String>).join(","), SkinSettings.CHOICES[key].join(","), 'The page offers every choice of $key');
+        if (entry.type != "slider") return;
+        for (end in ["min", "max"]) {
+            var limit:Float = Reflect.field(entry, end), over = SkinSettings.defaults();
+            Reflect.setField(over, key, end == "min" ? -9000 : 9000);
+            near(Reflect.field(SkinSettings.normalize(over), key), limit, 'The slider of $key ends where the setting does');
+        }
+    }
+
     static function testSettings():Void {
         var config = SkinSettings.defaults();
         eq(config.fareverDefault, false, "The skin is on after installing");
         eq(config.zenMode, false, "Numbers are visible after installing");
-        ok(config.height > 0, "Numbers start above the target after installing");
-        config.height = 9000; config.zenMode = true;
-        eq(SkinSettings.normalize(config).height, SkinSettings.MAX_HEIGHT, "Height is limited");
+        config.zenMode = true;
         eq(SkinSettings.normalize(config).zenMode, true, "Zen mode is kept");
-        config.height = -5;
-        eq(SkinSettings.normalize(config).height, 0, "Height has a minimum");
         config.scale = 9000; config.criticalStyle = "nonsense"; config.fareverDefault = true;
         var fixed = SkinSettings.normalize(config);
         eq(fixed.fareverDefault, true, "The Farever option is kept");
@@ -217,28 +236,34 @@ class DamageSkinTest {
         var all = SkinSettings.defaults();
         for (field in Reflect.fields(all)) {
             var flipped = SkinSettings.defaults(), value:Dynamic = Reflect.field(flipped, field);
-            if (!Std.isOfType(value, Bool)) continue;
-            Reflect.setField(flipped, field, value == false);
-            eq(Reflect.field(SkinSettings.normalize(flipped), field), value == false, '$field is kept');
+            var other:Dynamic = another(field, value);
+            Reflect.setField(flipped, field, other);
+            eq(Reflect.field(SkinSettings.normalize(flipped), field), other, '$field is kept');
+            for (broken in ([null, "nonsense", {a: 1}] : Array<Dynamic>)) {
+                Reflect.setField(flipped, field, broken);
+                eq(Reflect.field(SkinSettings.normalize(flipped), field), value, '$field survives a damaged file');
+            }
         }
+        all.showExamples = true;
+        var stored = SkinSettings.normalize(haxe.Json.parse(haxe.Json.stringify(all)));
+        for (field in Reflect.fields(all)) eq(Reflect.field(stored, field), Reflect.field(all, field), '$field survives saving');
         var page:Dynamic = haxe.Json.parse(sys.io.File.getContent("configFormats.json"));
         var entries:Array<Dynamic> = page.configs;
         var keys = [for (entry in entries) if (entry.key != null) (entry.key : String)];
         for (field in Reflect.fields(all)) ok(keys.contains(field), '$field is on the settings page');
         eq(keys.length, Reflect.fields(all).length, "The settings page has nothing else");
-        for (entry in entries) if (entry.key == "numberColors")
-            eq((entry.options : Array<String>).join(","), [SkinSettings.CLASSIC, SkinSettings.BY_TYPE, SkinSettings.BY_ELEMENT].join(","), "The page offers every color choice");
+        for (entry in entries) checkControl(entry);
         eq(config.scale, 9000, "Normalizing does not modify its input");
-        config.scale = 1; config.criticalStyle = SkinSettings.VIOLET;
+        config.scale = 1; config.criticalStyle = SkinSettings.VIOLET_FLAME;
         eq(SkinSettings.normalize(config).scale, 50, "Scale has a minimum");
-        eq(SkinSettings.normalize(config).criticalStyle, SkinSettings.VIOLET, "Violet flame is kept");
+        eq(SkinSettings.normalize(config).criticalStyle, SkinSettings.VIOLET_FLAME, "Violet flame is kept");
     }
 
     static function display(text:String, critical = false, target = "1"):Dynamic {
         var flow:Dynamic = {children: []};
         return {type: "ui.comp.DamageDisplay", isCrit: critical, dmg: {target: target}, x: 33.0, y: 0.0, alpha: 0.0, lifetime: 0.0, maxLifetime: 1.0, flow: flow, counter: {text: text, visible: true, parent: flow}};
     }
-    static function sprites(display:Dynamic):Int return display.flow.children[0].drawn.length;
+    public static function sprites(display:Dynamic):Int return display.flow.children[0].drawn.length;
 
     /** One frame: the native closure runs first and is then overruled. */
     static function tick(displays:Array<Dynamic>, dt:Float):Void for (i => display in displays) {
@@ -249,6 +274,9 @@ class DamageSkinTest {
         if (display.lifetime / display.maxLifetime > 1) display.removed = true;
         G.updates[i](dt);
     }
+
+    public static function set(config:SkinConfig, kind:TextKind, setting:String, value:Dynamic):Void
+        Reflect.setField(config, kind + setting, value);
 
     static function testDisplay():Void {
         G.reset();
@@ -293,7 +321,7 @@ class DamageSkinTest {
         for (_ in 0...6) tick([first, second], 0.02);
         eq(second.removed, true, "The last line is removed as well");
 
-        config.stackHits = false;
+        set(config, Dealt, "Stack", false);
         var scattered = display("7");
         SkinDisplay.number(scattered, config, false, 2);
         scattered.x = 99.0;
@@ -305,11 +333,11 @@ class DamageSkinTest {
         SkinDisplay.number(big, config, false, 3);
         eq(sprites(big), 9, "Separators are drawn when enabled");
 
-        config.healing = false;
+        set(config, Healed, "On", false);
         var heal = display("50");
         SkinDisplay.number(heal, config, true, 4);
         eq(heal.counter.visible, true, "Healing can keep the native look");
-        config.healing = true; config.criticalLabel = true;
+        set(config, Healed, "On", true); config.criticalLabel = true;
         var criticalHeal = display("50", true);
         SkinDisplay.number(criticalHeal, config, true, 5);
         eq(sprites(criticalHeal), 2, "Critical heals have neither burst nor label");
@@ -332,7 +360,7 @@ class DamageSkinTest {
         hit.dmg.skill = skill;
         return hit;
     }
-    static function tints(display:Dynamic):Array<Int>
+    public static function tints(display:Dynamic):Array<Int>
         return [for (sprite in (display.flow.children[0].drawn : Array<Dynamic>)) (sprite.tint : Int)];
 
     static function testTypedDisplay():Void {
@@ -377,22 +405,22 @@ class DamageSkinTest {
         var config = SkinSettings.defaults();
         for (id in ["Missed", "DamageDodge", "AttackBlock", "BlockWellTimed", "InvulnerableHit"]) {
             var shown = word(id);
-            SkinDisplay.word(shown, config, null);
+            SkinDisplay.word(shown, config, null, 300);
             eq(shown.beatText.visible, false, '$id uses word art');
         }
         for (id in ["Critical", "Backstabbed", "SomethingNew"]) {
             var native = word(id);
-            SkinDisplay.word(native, config, null);
+            SkinDisplay.word(native, config, null, 300);
             eq(native.beatText.visible, true, '$id stays native');
         }
         config.fareverDefault = true;
         var original = word("Missed");
-        SkinDisplay.word(original, config, null);
+        SkinDisplay.word(original, config, null, 300);
         eq(original.beatText.visible, true, "Farever's own words stay");
         config.fareverDefault = false;
-        config.statusWords = false;
+        set(config, TargetWords, "On", false);
         var off = word("Missed");
-        SkinDisplay.word(off, config, null);
+        SkinDisplay.word(off, config, null, 300);
         eq(off.beatText.visible, true, "Word art can be turned off");
     }
 
@@ -407,7 +435,6 @@ class DamageSkinTest {
         G.reset();
         G.units = ["small" => {height: 1.0}, "tall" => {height: 3.5}, "giant" => {height: 30.0}, "odd" => {}];
         var config = SkinSettings.defaults();
-        config.height = 0;
         var offset = (target:String) -> {
             var hit = display("5", false, target), widget = anchored(hit);
             SkinDisplay.number(hit, config, false, 70);
@@ -419,23 +446,24 @@ class DamageSkinTest {
         near(offset("odd"), 2.0, "An unknown height keeps the game's own");
         near(offset("gone"), 2.0, "A target that is gone keeps the game's own");
 
-        // Returns the position of a line with this setting, relative to the lowest setting.
+        // Returns the position of a line with this setting.
         var targets = 0;
-        var y = (height:Int, screenY:Float) -> {
-            config.height = height;
+        var y = (up:Float, screenY:Float) -> {
+            set(config, Dealt, "Y", up);
             var hit = display("5", false, "y" + targets++);
             anchored(hit, screenY);
             SkinDisplay.number(hit, config, false, 80);
             return (hit.y : Float);
         };
-        var low = y(0, 900), high = y(10, 900);
-        near(low - high, 10 * TargetHeight.STEP, "The setting moves numbers up");
-        near(low - y(20, 900), 20 * TargetHeight.STEP, "The highest setting moves them further");
-        near(y(20, 0), y(20, 900), "A widget without a position yet uses the full height");
-        near(y(20, TargetHeight.ROOM + 30), low - 30, "Numbers stop before they leave the screen");
-        near(y(20, 50), low, "Numbers near the top edge are not pushed down");
+        var usual = y(0, 900);
+        near(usual, PopMotion.rise(0, 1) - TargetHeight.HOME, "Numbers start above the head");
+        near(usual - y(150, 900), 150, "The setting moves numbers up");
+        near(y(-100, 900) - usual, 100, "The setting moves numbers down");
+        near(y(300, 0), y(300, 900), "A widget without a position yet uses the full height");
+        near(y(300, TargetHeight.ROOM + 60), usual - 15, "Numbers stop before they leave the screen");
+        near(y(300, 50), usual + TargetHeight.HOME, "Numbers near the top edge are not pushed down");
 
-        config.height = 10;
+        set(config, Dealt, "Y", 0);
         var first = display("1", false, "pair"), second = display("2", false, "pair");
         anchored(first, 900); anchored(second, 900);
         SkinDisplay.number(first, config, false, 90);
@@ -444,9 +472,12 @@ class DamageSkinTest {
         near(lower - upper, PopMotion.lineHeight(1, false) + PopMotion.rise(0, 1) - PopMotion.rise(HitStack.DELAY, 1), "Lines of a cluster move up together");
 
         var missed = word("Missed"), widget = anchored(missed, 900);
-        SkinDisplay.word(missed, config, {height: 3.5});
+        SkinDisplay.word(missed, config, {height: 3.5, __uid: 7}, 300);
         near(widget.offsetZ, 3.5 + TargetHeight.CLEARANCE, "Words go above the head as well");
-        near(missed.y, high, "Words use the same setting");
+        near(missed.y, usual, "Words start at the same height");
+        var known = display("5", false, "gone"), knownWidget = anchored(known);
+        SkinDisplay.number(known, config, false, 92, {height: 3.5});
+        near(knownWidget.offsetZ, 3.5 + TargetHeight.CLEARANCE, "A target that is already known is not looked up");
 
         G.failOn = "entity";
         var unresolved = display("5", false, "tall"), native = anchored(unresolved);
@@ -470,7 +501,7 @@ class DamageSkinTest {
             var hit = display("5"), missed = word("Missed");
             ZenMode.floating(hit, config);
             SkinDisplay.number(hit, config, false, 110);
-            SkinDisplay.word(missed, config, null);
+            SkinDisplay.word(missed, config, null, 300);
             eq(hit.alpha, 0.0, "Zen mode hides numbers at once");
             eq(hit.flow.children.length, 0, "Zen mode draws no numbers");
             eq(missed.flow.children.length, 0, "Zen mode draws no words");
@@ -515,7 +546,7 @@ class DamageSkinTest {
         ZenMode.floating(hit, config);
         SkinDisplay.number(hit, config, false, 120);
         eq(hit.flow.children.length, 1, "Damage that Zen mode leaves visible still gets the skin");
-        SkinDisplay.word(missed, config, null);
+        SkinDisplay.word(missed, config, null, 300);
         eq(missed.flow.children.length, 0, "Words are still hidden");
         config.zenFeed = false;
         ZenMode.feed(line, config);

@@ -9,6 +9,7 @@ import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 from glyphs import DIGITS, HEIGHT, STRETCH, digit_mask
+from letters import LETTERS, TEXT_BODY, letter, sized_font
 from render import SS, bleed, burst, color_mask, sparkle, sticker
 
 HERE = Path(__file__).resolve().parent
@@ -48,6 +49,13 @@ TYPES = {
     "Honey": ("#8e4200", "#ffac14"), "Flower": ("#d83a86", "#ffc4e0"), "Lava": ("#4c0606", "#ff4c12"),
     "Violence": ("#6a0414", "#ea2c48"), "Earth": ("#5c3a1c", "#cca264"), "Electric": ("#c8b400", "#f8ff5a"),
     "Ice": ("#58a8e4", "#e6fcff"),
+}
+# Colors of everything else on the screen, as (top, bottom). The mod picks them by name.
+TEXT_COLORS = {
+    "taken": ("#8c0410", "#ff4a38"), "taken violet": ("#4a1496", "#d06aff"),
+    "started": ("#b00a14", "#ff6a4a"), "ended": ("#14802c", "#a6f060"), "message": ("#c08a3c", "#fff6da"),
+    "dodge": ("#1276c8", "#a4f2ff"), "block": ("#d07a0a", "#ffee82"), "immune": ("#2c8c18", "#dcfa50"),
+    "timer": ("#3c8cc8", "#e2f8ff"), "xp": ("#5a0ad2", "#c88cff"), "rested xp": ("#1440c8", "#7cc0ff"),
 }
 GAME_WORDS = ("critical", "miss", "guard", "resist")
 
@@ -149,6 +157,10 @@ def sprites():
                 result[f"{layer}/{size}{char}"] = sprite
     for text in WORDS:
         result[f"word/{text}"] = word(text)
+    font = sized_font()
+    for char in LETTERS:
+        for layer, (image, left, baseline, width) in letter(char, font).items():
+            result[f"text/{layer}/{char}"] = trim(image, left, baseline, width)
     flash = burst(176)
     result["burst"] = {"image": flash, "ox": flash.width // 2, "oy": flash.height // 2, "advance": 0}
     return result
@@ -217,15 +229,42 @@ def type_chart(items, columns=5, digits="1234"):
     return chart
 
 
+def numeric(colors):
+    return {name: {"top": int(top[1:], 16), "bottom": int(bottom[1:], 16)} for name, (top, bottom) in colors.items()}
+
+
+def text_chart(items, lines):
+    """Words in the colors of the game's messages, put together from the same layers as in the game."""
+    chart = Image.new("RGBA", (1500, 20 + 84 * -(-len(lines) // 2)), (46, 50, 62, 255))
+    for index, (text, color) in enumerate(lines):
+        top, bottom = TEXT_COLORS[color]
+        for layer, tint in (("rim", "#ffffff"), ("fill", bottom), ("fade", top)):
+            left, base = 30 + index % 2 * 760, 74 + index // 2 * 84
+            for place, char in enumerate(text):
+                if char == " ":
+                    left += TEXT_BODY * 0.4
+                    continue
+                sprite = items[f"text/{layer}/{char}"]
+                chart.alpha_composite(tinted(sprite, tint), (round(left) - sprite["ox"], base - sprite["oy"] + (1 if place % 2 else -1)))
+                left += sprite["advance"] + TEXT_BODY * 0.08
+    return chart
+
+
+CHART_LINES = [("COMBAT STARTED", "started"), ("COMBAT ENDED", "ended"), ("DODGED!", "dodge"), ("PERFECT BLOCK!", "block"),
+               ("IMMUNE", "immune"), ("+5 SECONDS", "timer"), ("+120 XP", "xp"), ("+240 XP", "rested xp"),
+               ("COMBAT TERMINÉ", "ended"), ("WALKA ROZPOCZĘTA", "started")]
+
+
 def main():
     items = sprites()
     type_chart(items).save(HERE / "damage-types.png", optimize=True)
+    text_chart(items, CHART_LINES).save(HERE / "texts.png", optimize=True)
     showcase(items).save(HERE / "sprite-sheet.png", optimize=True)
     used = {k: v for k, v in items.items() if not k.startswith("word/") or k[5:] in GAME_WORDS}
     atlas, metrics = pack(used)
     atlas.save(HERE / "atlas.png", optimize=True)
-    document = {"width": atlas.width, "height": atlas.height, "body": BODY, "big": BIG,
-                "types": {name: {"top": int(top[1:], 16), "bottom": int(bottom[1:], 16)} for name, (top, bottom) in TYPES.items()},
+    document = {"width": atlas.width, "height": atlas.height, "body": BODY, "big": BIG, "textBody": TEXT_BODY,
+                "types": numeric(TYPES), "texts": numeric(TEXT_COLORS),
                 "glyphs": metrics}
     (HERE / "atlas.json").write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(metrics)} sprites, atlas {atlas.width}x{atlas.height}")

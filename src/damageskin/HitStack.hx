@@ -24,8 +24,8 @@ class HitStack {
 
     public function new() {}
 
-    /** `height` is the room this line needs before the next one. */
-    public function take(target:String, now:Float, height:Float):StackLine {
+    /** `height` is the room this line needs before the next one, `seconds` how long a line stays. */
+    public function take(target:String, now:Float, height:Float, seconds:Float):StackLine {
         var old = clusters[target];
         if (old == null) {
             if (count >= MAX_TARGETS) prune(now);
@@ -34,7 +34,7 @@ class HitStack {
         var recent = old != null && isRecent(old, now);
         var show = recent ? Math.max(now, Math.min(old.last + DELAY, now + MAX_WAIT)) : now;
         // Once the first line is gone, the column has drifted too far from its target.
-        var joins = recent && old.rows < ROWS && show - old.start < PopMotion.DURATION;
+        var joins = recent && old.rows < ROWS && show - old.start < seconds;
         var start = joins ? old.start : show;
         var row = joins ? old.rows : 0, lift = joins ? old.lift : 0.0;
         clusters[target] = {start: start, hit: now, last: show, rows: row + 1, lift: lift + height};

@@ -20,8 +20,9 @@ class NumberLayout {
     static inline var SEPARATOR_SPACING = 0.1;
     static inline var DROP = 0.1;
     /** Words are a little taller than digits. */
-    static inline var WORD_SCALE = 1.3;
+    public static inline var WORD_SCALE = 1.3;
     static inline var LABEL_SCALE = 0.62;
+    static inline var BURST = "burst";
     static inline var BURST_X = -0.12;
     static inline var BURST_Y = 0.68;
     /** Leaves a sprite as it was drawn. */
@@ -47,7 +48,7 @@ class NumberLayout {
             x = right + atlas.body * scale * (tight ? SPACING : SEPARATOR_SPACING);
         }
         var first = digits[0];
-        var behind = options.burst ? single(atlas, "burst", scale,
+        var behind = options.burst ? single(atlas, BURST, scale,
             x -> first.x + first.glyph.ox * scale + atlas.body * BURST_X * scale, -atlas.body * BURST_Y * scale) : [];
         var label = options.label ? single(atlas, "word/critical", scale * LABEL_SCALE,
             width -> (right - width) / 2, top(digits)) : [];
@@ -79,7 +80,7 @@ class NumberLayout {
         return dot < 0 ? out : out + text.substr(dot);
     }
 
-    static inline function isDigit(char:String):Bool return char >= "0" && char <= "9";
+    public static inline function isDigit(char:String):Bool return char >= "0" && char <= "9";
 
     static function single(atlas:SkinAtlas, name:String, scale:Float, left:Float->Float, baseline:Float):Array<Placement> {
         var glyph = atlas.get(name);
@@ -93,6 +94,13 @@ class NumberLayout {
         return y;
     }
 
-    static function shift(placements:Array<Placement>, dx:Float, dy:Float):Array<Placement>
+    /** Width of the number or word itself. The burst hangs out of it. */
+    public static function width(placements:Array<Placement>):Float {
+        var right = 0.0;
+        for (p in placements) if (p.name != BURST) right = Math.max(right, p.x + p.glyph.w * p.scale);
+        return right;
+    }
+
+    public static function shift(placements:Array<Placement>, dx:Float, dy:Float):Array<Placement>
         return [for (p in placements) {name: p.name, glyph: p.glyph, x: p.x + dx, y: p.y + dy, scale: p.scale, tint: p.tint}];
 }

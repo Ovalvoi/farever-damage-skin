@@ -14,6 +14,13 @@ typedef DamageKind = {
 
 /** Picks the colors of a number. The colors themselves are in art/build.py. */
 class DamageColors {
+    /** The damage you take. Red when the kind of damage has no colors. */
+    public static function taken(atlas:SkinAtlas, kind:DamageKind, mode:String):TypeColors {
+        if (mode == SkinSettings.VIOLET) return atlas.textColors("taken violet");
+        var colors = pick(atlas, kind, mode);
+        return colors == null ? atlas.textColors("taken") : colors;
+    }
+
     /** Null means the classic colors. */
     public static function pick(atlas:SkinAtlas, kind:DamageKind, mode:String):Null<TypeColors> {
         var choices = switch (mode) {

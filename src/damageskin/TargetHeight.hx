@@ -8,8 +8,8 @@ class TargetHeight {
     public static inline var CLEARANCE = 1.0;
     /** The game fades texts near the edge of the screen, so the heads of giants are too high. */
     public static inline var MAX_WORLD = 5.0;
-    /** Distance on screen for each step of the setting: half a digit. */
-    public static inline var STEP = 15.0;
+    /** Where texts start above that: one and a half digits. */
+    public static inline var HOME = 45.0;
     /** Space to keep free below the top of the screen for a cluster to rise. */
     public static inline var ROOM = 120.0;
     static inline var MAX_PARENTS = 4;
@@ -32,9 +32,8 @@ class TargetHeight {
         if (above > current) G.set(anchor, "offsetZ", above);
     }
 
-    /** Extra distance on screen, limited so that texts do not leave it at the top. */
-    public static function lift(anchor:Dynamic, setting:Int):Float {
-        var wanted = setting * STEP;
+    /** The wanted distance on screen, limited so that texts do not leave it at the top. */
+    public static function lift(anchor:Dynamic, wanted:Float):Float {
         var top:Null<Float> = G.field(anchor, "y");
         // A new anchor has no position until its first update.
         if (top == null || top <= 0) return wanted;
