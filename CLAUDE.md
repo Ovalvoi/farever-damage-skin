@@ -14,9 +14,11 @@ To release, push a tag such as `v1.2.0`. GitHub Actions tests, builds and publis
 
 ## How it works
 
-`DamageSkinMod` hooks the `init` of the game's floating numbers → `SkinDisplay` swaps the text for sprites → `HitStack` decides row and delay → `PopMotion` gives position and fade → `NumberLayout` places the digits. `TargetHeight` moves the anchor above the target's head. `ZenMode` hides every floating text and the HUD feed.
+`DamageSkinMod` hooks the `init` of the game's floating numbers → `SkinDisplay` swaps the text for sprites → `HitStack` decides row and delay → `PopMotion` gives position and fade → `NumberLayout` places the digits. `TargetHeight` moves the anchor above the target's head. `ZenMode` hides the floating texts and the HUD feed, each kind with its own setting.
 
-`HitStack`, `PopMotion` and `NumberLayout` are pure. Keep them that way.
+Colored numbers: `DamageKinds` reads the type of a hit (the game calls it affinity) and the element of its skill, `DamageColors` picks the colors, and `NumberLayout` places three layers per digit: `rim`, `fill` and `fade`, the last two tinted. The colors are in `TYPES` in `art/build.py`, which writes them into `atlas.json`.
+
+`HitStack`, `PopMotion`, `DamageColors` and `NumberLayout` are pure. Keep them that way.
 
 The game removes a floating number when `lifetime` passes `maxLifetime`, so `SkinDisplay` holds `lifetime` at zero until a line has finished.
 

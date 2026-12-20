@@ -1,9 +1,12 @@
 package damageskin;
 
 import damageskin.SkinAtlas.Glyph;
+import damageskin.SkinAtlas.TypeColors;
 
-typedef Placement = {name:String, glyph:Glyph, x:Float, y:Float, scale:Float};
-typedef NumberOptions = {set:String, scale:Float, burst:Bool, label:Bool};
+typedef Placement = {name:String, glyph:Glyph, x:Float, y:Float, scale:Float, tint:Int};
+/** With `colors`, the digits are drawn in those instead of with the sprites of `set`. */
+typedef NumberOptions = {set:String, scale:Float, burst:Bool, label:Bool, ?colors:TypeColors};
+private typedef Layer = {set:String, tint:Int};
 
 /** Turns a number into overlapping sprites: big first digit, then every second digit hanging a little lower. */
 class NumberLayout {
@@ -21,21 +24,25 @@ class NumberLayout {
     static inline var LABEL_SCALE = 0.62;
     static inline var BURST_X = -0.12;
     static inline var BURST_Y = 0.68;
+    /** Leaves a sprite as it was drawn. */
+    static inline var UNTINTED = 0xFFFFFF;
 
     /** Digits in drawing order, or null when the text has something the atlas cannot draw. */
     public static function number(atlas:SkinAtlas, text:String, options:NumberOptions):Null<Array<Placement>> {
         if (text == null || text == "") return null;
         var scale = options.scale * DIGIT_HEIGHT / atlas.body;
         var drop = atlas.body * DROP * scale;
-        var digits:Array<Placement> = [], x = 0.0, right = 0.0;
+        var layers = layersOf(options), digits:Array<Placement> = [], x = 0.0, right = 0.0;
         for (i in 0...text.length) {
             var char = text.charAt(i);
-            var name = options.set + (i == 0 ? "/big/" : "/") + char;
-            var glyph = atlas.get(name);
-            if (glyph == null) return null;
             var lower = i % 2 == 1 ? drop : 0.0;
-            digits.push({name: name, glyph: glyph, x: x - glyph.ox * scale, y: lower - glyph.oy * scale, scale: scale});
-            right = x + glyph.advance * scale;
+            for (layer in layers) {
+                var name = layer.set + (i == 0 ? "/big/" : "/") + char;
+                var glyph = atlas.get(name);
+                if (glyph == null) return null;
+                digits.push({name: name, glyph: glyph, x: x - glyph.ox * scale, y: lower - glyph.oy * scale, scale: scale, tint: layer.tint});
+                right = x + glyph.advance * scale;
+            }
             var tight = isDigit(char) && (i + 1 == text.length || isDigit(text.charAt(i + 1)));
             x = right + atlas.body * scale * (tight ? SPACING : SEPARATOR_SPACING);
         }
@@ -47,6 +54,13 @@ class NumberLayout {
         // Flow containers measure from their origin, so the digits start there.
         // The burst may hang out to the left without pushing the number aside.
         return shift(behind.concat(digits).concat(label), -first.x, -Math.min(top(digits), label.length == 0 ? 0 : label[0].y));
+    }
+
+    /** A colored digit is its rims, the fill in the bottom color, and the top color fading out over that. */
+    static function layersOf(options:NumberOptions):Array<Layer> {
+        var colors = options.colors;
+        if (colors == null) return [{set: options.set, tint: UNTINTED}];
+        return [{set: "rim", tint: UNTINTED}, {set: "fill", tint: colors.bottom}, {set: "fade", tint: colors.top}];
     }
 
     public static function word(atlas:SkinAtlas, name:String, scale:Float):Null<Array<Placement>> {
@@ -70,7 +84,7 @@ class NumberLayout {
     static function single(atlas:SkinAtlas, name:String, scale:Float, left:Float->Float, baseline:Float):Array<Placement> {
         var glyph = atlas.get(name);
         if (glyph == null) return [];
-        return [{name: name, glyph: glyph, x: left(glyph.w * scale) - glyph.ox * scale, y: baseline - glyph.oy * scale, scale: scale}];
+        return [{name: name, glyph: glyph, x: left(glyph.w * scale) - glyph.ox * scale, y: baseline - glyph.oy * scale, scale: scale, tint: UNTINTED}];
     }
 
     static function top(placements:Array<Placement>):Float {
@@ -80,5 +94,5 @@ class NumberLayout {
     }
 
     static function shift(placements:Array<Placement>, dx:Float, dy:Float):Array<Placement>
-        return [for (p in placements) {name: p.name, glyph: p.glyph, x: p.x + dx, y: p.y + dy, scale: p.scale}];
+        return [for (p in placements) {name: p.name, glyph: p.glyph, x: p.x + dx, y: p.y + dy, scale: p.scale, tint: p.tint}];
 }

@@ -2,6 +2,7 @@ package damageskin;
 
 import damageskin.GameAccess as G;
 import damageskin.NumberLayout.Placement;
+import damageskin.SkinAtlas.TypeColors;
 import damageskin.SkinSettings.SkinConfig;
 
 /** `x` is null to keep the native random scatter. `age` is how long the cluster had been rising when this line appears. */
@@ -18,12 +19,14 @@ class SkinDisplay {
         "InvulnerableHit" => "resist"
     ];
     static var stack = new HitStack();
+    /** The color a new group starts with. */
+    static inline var WHITE = 0xFFFFFF;
 
-    static inline function isOff(config:SkinConfig):Bool return config.zenMode || config.fareverDefault;
+    static function isOff(display:Dynamic, config:SkinConfig):Bool return config.fareverDefault || ZenMode.hides(display, config);
 
     /** Call right after the widget's init: the game rejects new updates once it has ticked. */
     public static function number(display:Dynamic, config:SkinConfig, healing:Bool, now:Float):Void {
-        if (isOff(config) || (healing && !config.healing)) return;
+        if (isOff(display, config) || (healing && !config.healing)) return;
         var counter = G.field(display, "counter");
         var critical = G.field(display, "isCrit") == true;
         var size = config.scale / 100;
@@ -34,7 +37,8 @@ class SkinDisplay {
             set: healing ? "heal" : !critical ? "normal" : config.criticalStyle == SkinSettings.VIOLET ? "violet" : "critical",
             scale: scale,
             burst: critical && !healing,
-            label: labelled
+            label: labelled,
+            colors: healing || (critical && !config.colorCriticals) ? null : colors(display, config)
         });
         if (sprites == null || !replace(counter, sprites)) return;
         var target = G.field(G.field(display, "dmg"), "target");
@@ -47,8 +51,13 @@ class SkinDisplay {
         animate(display, {x: PopMotion.sway(line.row, size), y: -line.lift, wait: line.wait, age: line.drift, scale: size}, anchor, config.height);
     }
 
+    static function colors(display:Dynamic, config:SkinConfig):Null<TypeColors> {
+        if (config.numberColors == SkinSettings.CLASSIC) return null;
+        return DamageColors.pick(SkinTexture.metrics(), DamageKinds.of(display), config.numberColors);
+    }
+
     public static function word(display:Dynamic, config:SkinConfig, unit:Dynamic):Void {
-        if (isOff(config) || !config.statusWords) return;
+        if (isOff(display, config) || !config.statusWords) return;
         var name = WORDS[G.text(G.field(G.field(display, "beat"), "id"))];
         if (name == null) return;
         var size = config.scale / 100;
@@ -71,8 +80,14 @@ class SkinDisplay {
         var sheet = SkinTexture.whole();
         var group = G.create("h2d.TileGroup", [sheet, null]);
         G.set(group, "smooth", true);
-        for (s in sprites)
+        var tint = WHITE;
+        for (s in sprites) {
+            if (s.tint != tint) {
+                tint = s.tint;
+                G.call("h2d.TileGroup", "setDefaultColor", group, [tint, null]);
+            }
             G.call("h2d.TileGroup", "addTransform", group, [s.x, s.y, s.scale, s.scale, 0.0, SkinTexture.tile(sheet, s.name)]);
+        }
         G.call("h2d.Object", "addChild", parent, [group]);
         G.call("h2d.Object", "set_visible", label, [false]);
         return true;

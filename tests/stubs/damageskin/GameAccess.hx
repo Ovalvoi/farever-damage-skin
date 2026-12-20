@@ -8,7 +8,10 @@ class GameAccess {
     /** Units in the game world by network id. */
     public static var units:Map<String, Dynamic> = [];
 
-    public static function reset():Void { updates = []; failOn = ""; units = []; }
+    /** The game's skill data by id. */
+    public static var skills:Map<String, Dynamic> = [];
+
+    public static function reset():Void { updates = []; failOn = ""; units = []; skills = []; }
 
     public static function field(object:Dynamic, name:String):Dynamic
         return object == null ? null : Reflect.field(object, name);
@@ -24,8 +27,15 @@ class GameAccess {
         return id == null ? null : units[text(id)];
     }
 
+    public static function record(sheet:String, id:String):Dynamic {
+        if (failOn == sheet) throw "Simulated failure in " + sheet;
+        return skills[id];
+    }
+
+    public static function items(list:Dynamic):Array<Dynamic> return list == null ? [] : list;
+
     public static function create(type:String, args:Array<Dynamic>):Dynamic return switch (type) {
-        case "h2d.TileGroup": {type: type, tile: args[0], drawn: []};
+        case "h2d.TileGroup": {type: type, tile: args[0], drawn: [], color: 0xFFFFFF};
         case "haxe.io.Bytes": {type: type, length: args[1]};
         default: throw "Unexpected type " + type;
     }
@@ -43,7 +53,8 @@ class GameAccess {
             case "h3d.mat.Texture.isDisposed": return object.disposed;
             case "h3d.mat.Texture.preventAutoDispose":
             case "h2d.Tile.sub": return {type: "tile", x: args[0], y: args[1], width: args[2], height: args[3]};
-            case "h2d.TileGroup.addTransform": object.drawn.push({x: args[0], y: args[1], scale: args[2], tile: args[5]});
+            case "h2d.TileGroup.addTransform": object.drawn.push({x: args[0], y: args[1], scale: args[2], tile: args[5], tint: object.color});
+            case "h2d.TileGroup.setDefaultColor": object.color = args[0];
             case "h2d.Object.addChild": object.children.push(args[0]);
             case "h2d.Object.set_visible": object.visible = args[0];
             case "h2d.Object.setPosition": object.x = args[0]; object.y = args[1];

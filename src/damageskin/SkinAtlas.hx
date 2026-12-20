@@ -11,18 +11,26 @@ typedef Glyph = {
     var advance:Float;
 }
 
-/** Sprite metrics written by art/build.py. */
+/** Colors of a number, from the top of its digits to the bottom. */
+typedef TypeColors = {var top:Int; var bottom:Int;}
+
+/** Sprite metrics and damage type colors written by art/build.py. */
 class SkinAtlas {
     public final body:Float;
     final glyphs:Map<String, Glyph> = [];
+    final types:Map<String, TypeColors> = [];
 
     public function new(json:String) {
         var data:Dynamic = haxe.Json.parse(json);
         body = data.body;
         for (name in Reflect.fields(data.glyphs)) glyphs[name] = Reflect.field(data.glyphs, name);
+        for (name in Reflect.fields(data.types)) types[name] = Reflect.field(data.types, name);
     }
 
     public inline function get(name:String):Null<Glyph> return glyphs[name];
+
+    /** Null for a damage type without colors of its own. */
+    public inline function colors(type:String):Null<TypeColors> return types[type];
 
     public function names():Array<String> return [for (name in glyphs.keys()) name];
 }

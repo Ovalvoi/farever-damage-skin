@@ -1,3 +1,4 @@
+import damageskin.DamageColors;
 import damageskin.GameAccess as G;
 import damageskin.HitStack;
 import damageskin.NumberLayout;
@@ -32,10 +33,13 @@ class DamageSkinTest {
         testStack();
         testMotion();
         testSettings();
+        testColors();
         testDisplay();
+        testTypedDisplay();
         testWords();
         testHeight();
         testZen();
+        testZenChoices();
         testFailures();
         testBrokenTexture();
         trace('Damage skin checks passed ($checks checks)');
@@ -45,6 +49,10 @@ class DamageSkinTest {
         for (set in ["normal", "critical", "heal", "violet"]) for (char in "0123456789.,".split("")) {
             ok(atlas.get('$set/$char') != null, 'Atlas has $set/$char');
             if (char != "." && char != ",") ok(atlas.get('$set/big/$char') != null, 'Atlas has $set/big/$char');
+        }
+        for (layer in ["rim", "fill", "fade"]) for (char in "0123456789.,".split("")) {
+            ok(atlas.get('$layer/$char') != null, 'Atlas has $layer/$char');
+            if (char != "." && char != ",") ok(atlas.get('$layer/big/$char') != null, 'Atlas has $layer/big/$char');
         }
         for (name in ["burst", "word/critical", "word/miss", "word/guard", "word/resist"]) ok(atlas.get(name) != null, 'Atlas has $name');
         var bytes = haxe.Resource.getBytes("damage-skin/atlas.png");
@@ -80,6 +88,47 @@ class DamageSkinTest {
         eq(critical[1].x, 0.0, "The burst cannot push the number off centre");
         ok(critical[0].x < 0, "The burst sticks out to the left");
         for (p in layout("99", "critical", 1.0, false, true)) ok(p.y >= 0, "Labelled numbers stay within their own box");
+    }
+
+    static function typed(text:String, burst = false):Array<Placement>
+        return NumberLayout.number(atlas, text, {set: "normal", scale: 1.0, burst: burst, label: false, colors: {top: 0x112233, bottom: 0x445566}});
+
+    static function testColors():Void {
+        var types = ["Raw", "Physical", "Magic", "Fire", "Water", "Nature", "Wind", "Chaos", "Light", "Cheese", "Shadow", "Spark", "Honey",
+            "Flower", "Lava", "Violence", "Earth", "Electric", "Ice"];
+        var seen:Map<String, String> = [];
+        for (type in types) {
+            var colors = atlas.colors(type);
+            ok(colors != null, '$type has colors');
+            var key = colors.top + "-" + colors.bottom;
+            ok(!seen.exists(key), '$type does not look like ${seen[key]}');
+            seen[key] = type;
+        }
+        eq(atlas.colors("Unheard of"), null, "Other types have no colors of their own");
+
+        var physical = {id: "Physical", parent: "", element: ""}, fire = {id: "Magic", parent: "", element: "Fire"};
+        var ice = {id: "Ice", parent: "Magic", element: ""}, novel = {id: "Moon", parent: "Magic", element: "Moon"};
+        var pick = (hit, mode) -> DamageColors.pick(atlas, hit, mode);
+        eq(pick(physical, SkinSettings.CLASSIC), null, "Classic numbers are not tinted");
+        eq(pick(physical, SkinSettings.BY_TYPE), atlas.colors("Physical"), "Physical damage has its color");
+        eq(pick(fire, SkinSettings.BY_TYPE), atlas.colors("Magic"), "By type, a fire skill is magic damage");
+        eq(pick(fire, SkinSettings.BY_ELEMENT), atlas.colors("Fire"), "By element, the skill decides");
+        eq(pick(ice, SkinSettings.BY_TYPE), atlas.colors("Magic"), "By type, ice damage is magic damage");
+        eq(pick(ice, SkinSettings.BY_ELEMENT), atlas.colors("Ice"), "By element, the element of the hit itself counts too");
+        eq(pick(physical, SkinSettings.BY_ELEMENT), atlas.colors("Physical"), "Skills without an element show their type");
+        eq(pick(novel, SkinSettings.BY_ELEMENT), atlas.colors("Magic"), "An element added by a game update shows its type");
+        eq(pick({id: "", parent: "", element: ""}, SkinSettings.BY_TYPE), null, "Damage of no known type stays classic");
+
+        var number = typed("40");
+        eq([for (p in number) p.name].join(" "), "rim/big/4 fill/big/4 fade/big/4 rim/0 fill/0 fade/0", "Each digit is complete before the next one covers it");
+        eq([for (p in number) StringTools.hex(p.tint, 6)].join(" "), "FFFFFF 445566 112233 FFFFFF 445566 112233", "Only the fill is colored");
+        for (p in layout("40")) eq(p.tint, 0xFFFFFF, "Classic sprites keep their own colors");
+        near(number[1].x + number[1].glyph.ox * number[1].scale, number[0].x + number[0].glyph.ox * number[0].scale, "The layers of a digit line up");
+        near(number[4].y + number[4].glyph.oy * number[4].scale, number[3].y + number[3].glyph.oy * number[3].scale, "The layers share a baseline");
+        var classic = layout("40");
+        near(number[3].x + number[3].glyph.ox * number[3].scale, classic[1].x + classic[1].glyph.ox * classic[1].scale, "Colored numbers are as wide as classic ones");
+        eq(typed("40", true)[0].name, "burst", "The burst stays behind the digits");
+        eq(typed("4x"), null, "Unknown characters keep the native display");
     }
 
     static function testGrouping():Void {
@@ -157,6 +206,28 @@ class DamageSkinTest {
         eq(fixed.fareverDefault, true, "The Farever option is kept");
         eq(fixed.scale, 200, "Scale is limited");
         eq(fixed.criticalStyle, SkinSettings.CLASSIC, "Unknown styles fall back to Classic");
+        eq(fixed.numberColors, SkinSettings.CLASSIC, "Numbers are orange after installing");
+        for (mode in [SkinSettings.BY_TYPE, SkinSettings.BY_ELEMENT]) {
+            config.numberColors = mode;
+            eq(SkinSettings.normalize(config).numberColors, mode, '$mode is kept');
+        }
+        config.numberColors = "nonsense";
+        eq(SkinSettings.normalize(config).numberColors, SkinSettings.CLASSIC, "Unknown colors fall back to Classic");
+        // A field that is missing in `normalize` would silently reset the player's choice.
+        var all = SkinSettings.defaults();
+        for (field in Reflect.fields(all)) {
+            var flipped = SkinSettings.defaults(), value:Dynamic = Reflect.field(flipped, field);
+            if (!Std.isOfType(value, Bool)) continue;
+            Reflect.setField(flipped, field, value == false);
+            eq(Reflect.field(SkinSettings.normalize(flipped), field), value == false, '$field is kept');
+        }
+        var page:Dynamic = haxe.Json.parse(sys.io.File.getContent("configFormats.json"));
+        var entries:Array<Dynamic> = page.configs;
+        var keys = [for (entry in entries) if (entry.key != null) (entry.key : String)];
+        for (field in Reflect.fields(all)) ok(keys.contains(field), '$field is on the settings page');
+        eq(keys.length, Reflect.fields(all).length, "The settings page has nothing else");
+        for (entry in entries) if (entry.key == "numberColors")
+            eq((entry.options : Array<String>).join(","), [SkinSettings.CLASSIC, SkinSettings.BY_TYPE, SkinSettings.BY_ELEMENT].join(","), "The page offers every color choice");
         eq(config.scale, 9000, "Normalizing does not modify its input");
         config.scale = 1; config.criticalStyle = SkinSettings.VIOLET;
         eq(SkinSettings.normalize(config).scale, 50, "Scale has a minimum");
@@ -165,7 +236,7 @@ class DamageSkinTest {
 
     static function display(text:String, critical = false, target = "1"):Dynamic {
         var flow:Dynamic = {children: []};
-        return {isCrit: critical, dmg: {target: target}, x: 33.0, y: 0.0, alpha: 0.0, lifetime: 0.0, maxLifetime: 1.0, flow: flow, counter: {text: text, visible: true, parent: flow}};
+        return {type: "ui.comp.DamageDisplay", isCrit: critical, dmg: {target: target}, x: 33.0, y: 0.0, alpha: 0.0, lifetime: 0.0, maxLifetime: 1.0, flow: flow, counter: {text: text, visible: true, parent: flow}};
     }
     static function sprites(display:Dynamic):Int return display.flow.children[0].drawn.length;
 
@@ -255,9 +326,50 @@ class DamageSkinTest {
         eq(back.counter.visible, false, "The skin comes back the same way");
     }
 
+    static function colored(affinity:Dynamic, skill = "", critical = false):Dynamic {
+        var hit = display("40", critical);
+        hit.affinity = affinity;
+        hit.dmg.skill = skill;
+        return hit;
+    }
+    static function tints(display:Dynamic):Array<Int>
+        return [for (sprite in (display.flow.children[0].drawn : Array<Dynamic>)) (sprite.tint : Int)];
+
+    static function testTypedDisplay():Void {
+        G.reset();
+        G.skills = [
+            "Book" => {steps: [{visuals: null}, {}, {visuals: {affinity: "Fire"}}, {visuals: {affinity: "Ice"}}]},
+            "Fists" => {steps: [{visuals: {}}]},
+            "Odd" => {}
+        ];
+        var config = SkinSettings.defaults(), magic = {id: "Magic", parent: null};
+        var shown = (hit:Dynamic, healing:Bool) -> {
+            SkinDisplay.number(hit, config, healing, 200);
+            return tints(hit);
+        };
+        var white = 0xFFFFFF, fill = (type:String) -> atlas.colors(type).bottom, fade = (type:String) -> atlas.colors(type).top;
+        eq(shown(colored(magic), false).join(","), [white, white].join(","), "Classic ignores the type");
+        config.numberColors = SkinSettings.BY_TYPE;
+        eq(shown(colored(magic, "Book"), false).join(","), [white, fill("Magic"), fade("Magic"), white, fill("Magic"), fade("Magic")].join(","), "Magic damage is drawn in its colors");
+        eq(shown(colored({id: "Violence", parent: "Physical"}), false)[1], fill("Physical"), "An element counts as its type");
+        eq(shown(colored(null), false).join(","), [white, white].join(","), "Damage without a type stays classic");
+        eq(shown(colored(magic), true).join(","), [white, white].join(","), "Healing keeps its own color");
+        config.numberColors = SkinSettings.BY_ELEMENT;
+        eq(shown(colored(magic, "Book"), false)[1], fill("Fire"), "The first element of the skill is used");
+        for (skill in ["Fists", "Odd", "Gone", ""]) eq(shown(colored(magic, skill), false)[1], fill("Magic"), "Without an element the type is used");
+        G.failOn = "skill";
+        eq(shown(colored(magic, "Unreadable"), false)[1], fill("Magic"), "Skills that cannot be read only cost the element");
+        G.failOn = "";
+        eq(shown(colored(magic, "Book", true), false).length, 7, "Critical hits are colored behind their burst");
+        eq(shown(colored(magic, "Book", true), false)[0], white, "The burst is not colored");
+        config.colorCriticals = false;
+        eq(shown(colored(magic, "Book", true), false).length, 3, "Critical hits can keep their own style");
+        eq(shown(colored(magic, "Book"), false).length, 6, "That does not change ordinary hits");
+    }
+
     static function word(id:String):Dynamic {
         var flow:Dynamic = {children: []};
-        return {beat: {id: id}, x: 0.0, y: 0.0, alpha: 0.0, flow: flow, beatText: {text: "?", visible: true, parent: flow}};
+        return {type: "ui.comp.GameBeatDisplay", beat: {id: id}, x: 0.0, y: 0.0, alpha: 0.0, flow: flow, beatText: {text: "?", visible: true, parent: flow}};
     }
 
     static function testWords():Void {
@@ -373,6 +485,41 @@ class DamageSkinTest {
             line.visible = true;
         }
         ZenMode.feed(null, config);
+    }
+
+    static function testZenChoices():Void {
+        var hiddenWith = (type:String, config:SkinConfig) -> {
+            G.reset();
+            ZenMode.floating({type: type, alpha: 1.0, lifetime: 0.0, maxLifetime: 1.0}, config);
+            return G.updates.length == 1;
+        };
+        var config = SkinSettings.defaults();
+        config.zenMode = true;
+        eq(hiddenWith("ui.comp.ExpDisplay", config), false, "Experience stays visible in Zen mode");
+        for (type in ["DamageDisplay", "HealDisplay", "GameBeatDisplay", "StatusEffectDisplay", "NotifyDisplay", "SomethingNew"])
+            eq(hiddenWith("ui.comp." + type, config), true, 'Zen mode hides $type');
+
+        var kinds = ["zenDamage" => "DamageDisplay", "zenHealing" => "HealDisplay", "zenWords" => "GameBeatDisplay",
+            "zenExperience" => "ExpDisplay", "zenTimers" => "NotifyDisplay"];
+        for (setting => type in kinds) {
+            var only = SkinSettings.defaults();
+            for (other in kinds.keys()) Reflect.setField(only, other, other == setting);
+            for (other in kinds) eq(hiddenWith("ui.comp." + other, only), false, "The choices do nothing while Zen mode is off");
+            only.zenMode = true;
+            for (other in kinds) eq(hiddenWith("ui.comp." + other, only), other == type, '$setting decides about $type, not $other');
+        }
+
+        G.reset();
+        config.zenDamage = false;
+        var hit = display("5"), missed = word("Missed"), line:Dynamic = {visible: true};
+        ZenMode.floating(hit, config);
+        SkinDisplay.number(hit, config, false, 120);
+        eq(hit.flow.children.length, 1, "Damage that Zen mode leaves visible still gets the skin");
+        SkinDisplay.word(missed, config, null);
+        eq(missed.flow.children.length, 0, "Words are still hidden");
+        config.zenFeed = false;
+        ZenMode.feed(line, config);
+        eq(line.visible, true, "The feed can stay in Zen mode");
     }
 
     /** Runs last: a failed load is remembered for the rest of the session. */

@@ -9,7 +9,7 @@
       "label": "Zen mode",
       "tooltip": {
         "enabled": true,
-        "tooltipText": "Hides all floating combat numbers and words, including the damage and healing you receive and experience gains. Your other settings are kept."
+        "tooltipText": "A clean screen: hides floating combat numbers and words. Choose what it hides at the bottom of this page. Your other settings are kept."
       }
     },
     {
@@ -59,6 +59,26 @@
         "tooltipText": "Shows 1,234,567 instead of 1234567."
       }
     },
+    { "type": "title", "label": "Colors" },
+    {
+      "key": "numberColors",
+      "type": "dropdown",
+      "label": "Damage numbers",
+      "options": ["Classic", "Damage type", "Element"],
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Classic: orange. Damage type: one color each for Physical, Magic and Raw damage. Element: the color of the skill's element, such as Fire, Ice or Light, or of the damage type when it has none."
+      }
+    },
+    {
+      "key": "colorCriticals",
+      "type": "checkbox",
+      "label": "Color critical hits too",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "Critical hits keep their size and burst, in the color of their damage. Turn this off to use the critical hit style below instead. Does nothing with Classic colors."
+      }
+    },
     { "type": "title", "label": "Critical hits" },
     {
       "key": "criticalStyle",
@@ -77,6 +97,21 @@
         "enabled": true,
         "tooltipText": "Replaces the game's text for misses, dodges, blocks and invulnerable targets. The art is English only; turn this off to keep your game language."
       }
-    }
+    },
+    { "type": "title", "label": "Zen mode hides" },
+    { "key": "zenDamage", "type": "checkbox", "label": "Damage numbers" },
+    { "key": "zenHealing", "type": "checkbox", "label": "Healing numbers" },
+    { "key": "zenWords", "type": "checkbox", "label": "Words such as MISS and CRITICAL" },
+    {
+      "key": "zenFeed",
+      "type": "checkbox",
+      "label": "Damage and healing you receive",
+      "tooltip": {
+        "enabled": true,
+        "tooltipText": "The game's feed next to your character, with its combat messages."
+      }
+    },
+    { "key": "zenExperience", "type": "checkbox", "label": "Experience (XP) numbers" },
+    { "key": "zenTimers", "type": "checkbox", "label": "Bonus seconds in timed events" }
   ]
 }

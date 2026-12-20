@@ -8,13 +8,25 @@
 
 - Multi-hits pop up one after another and cover each other, then rise and fade out.
 - Orange damage, red critical hits with a burst (or a **Violet flame** style), and blue healing.
+- **Colors by damage type:** one color each for Physical, Magic and Raw damage, or the color of the skill's element, such as Fire, Ice or Light. [See all of them](#damage-types).
 - MISS, GUARD and RESIST word art, in English.
 - **Height above target:** numbers start above the target's head, and a slider moves them up to ten digits higher.
-- **Zen mode:** hides every floating combat number and word, for a clean screen.
+- **Zen mode:** hides floating combat numbers and words, for a clean screen. Experience gains stay visible, and you choose what else does.
 - **Farever default numbers:** one click brings the original look back.
 - Optional CRITICAL label, thousands separators, and sizes from 50% to 200%.
 
-Only the look changes. Amounts, and which hits are shown, stay the game's own. Damage and healing you receive still use the game's feed next to your character. Zen mode hides that feed too, along with experience gains and the bonus seconds in timed events. Health bars, cast bars and skill effects stay.
+Only the look changes. Amounts, and which hits are shown, stay the game's own. Damage and healing you receive still use the game's feed next to your character. Zen mode also hides that feed and the bonus seconds in timed events; each has its own switch. Health bars, cast bars and skill effects stay.
+
+## Damage types
+
+![One number in the colors of each damage type](art/damage-types.png)
+
+Numbers are orange until you choose **Damage type** or **Element** under **Colors** in the settings.
+
+- **Damage type** uses the game's three types: Raw, Physical and Magic.
+- **Element** uses the element of the skill that hit. Skills without one show their damage type. Farever counts most fire or ice damage as plain Magic, so this option looks at the skill, not only at the hit.
+
+These are all 19 types in the game's data. Some may never appear in a fight.
 
 ## Install
 

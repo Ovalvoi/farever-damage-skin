@@ -50,6 +50,19 @@ class GameAccess {
         return found != null && hl.Type.getDynamic(found).kind == HVirtual ? hl.Api.getVirtualValue(found) : found;
     }
 
+    /** A record of the game's data, or null when there is none with this id. */
+    public static function record(sheet:String, id:String):Dynamic {
+        var index = field(HlxRuntime.resolveStaticField(resolve("Data"), sheet), "byId");
+        return index == null ? null : call("haxe.ds.StringMap", "get", index, [id]);
+    }
+
+    /** The elements of a game array. */
+    public static function items(list:Dynamic):Array<Dynamic> {
+        if (list == null) return [];
+        var length:Int = field(list, "length"), type = hl.Type.getDynamic(list).getTypeName();
+        return [for (i in 0...length) call(type, "getDyn", list, [i])];
+    }
+
     static function member(type:String, name:String, isStatic:Bool):ResolvedMember {
         var key = type + (isStatic ? "::" : ".") + name;
         if (members.exists(key)) return members[key];

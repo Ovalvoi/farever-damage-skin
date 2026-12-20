@@ -6,10 +6,10 @@ import json
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 from glyphs import DIGITS, HEIGHT, STRETCH, digit_mask
-from render import SS, bleed, burst, sparkle, sticker
+from render import SS, bleed, burst, color_mask, sparkle, sticker
 
 HERE = Path(__file__).resolve().parent
 BODY = 72        # digit height in atlas pixels
@@ -39,6 +39,16 @@ WORDS = {
     "heal": {**CLASSIC, "outline_rgb": (14, 84, 48), "fill": [(0, (64, 190, 110)), (0.5, (124, 226, 150)), (1, (214, 255, 218))]},
     "counter": {**CLASSIC, "outline_rgb": (44, 0, 4), "fill": [(0, (124, 4, 12)), (0.5, (206, 18, 28)), (1, (255, 92, 70))]},
 }
+# The damage types of the game's own data (sheet "affinity") as (top, bottom) colors. The mod reads them from atlas.json.
+TYPES = {
+    "Raw": ("#4e5566", "#ccd4e4"), "Physical": ("#e2481a", "#ffc81e"), "Magic": ("#4a22d8", "#b8a0ff"),
+    "Fire": ("#d00c0c", "#ff8a14"), "Water": ("#0a5c9e", "#3ed2ec"), "Nature": ("#14782a", "#a4ea48"),
+    "Wind": ("#158a74", "#a8f8dc"), "Chaos": ("#78085e", "#ff3cae"), "Light": ("#e09a10", "#fff8c0"),
+    "Cheese": ("#f0a800", "#fff06a"), "Shadow": ("#1e103c", "#7c58b8"), "Spark": ("#2456f0", "#98e4ff"),
+    "Honey": ("#8e4200", "#ffac14"), "Flower": ("#d83a86", "#ffc4e0"), "Lava": ("#4c0606", "#ff4c12"),
+    "Violence": ("#6a0414", "#ea2c48"), "Earth": ("#5c3a1c", "#cca264"), "Electric": ("#c8b400", "#f8ff5a"),
+    "Ice": ("#58a8e4", "#e6fcff"),
+}
 GAME_WORDS = ("critical", "miss", "guard", "resist")
 
 
@@ -46,6 +56,18 @@ def digit(char, style, pixels):
     mask = digit_mask(char, pixels * SS, PAD * SS)
     image = sticker(mask, PAD * SS, pixels * SS, style, seed=ord(char))
     return trim(image, PAD, PAD + pixels, round(DIGITS[char][0] * STRETCH * pixels / HEIGHT, 2))
+
+
+def tint_layers(char, pixels):
+    """A digit in three layers, so the game can color it: rims, the fill in white, and a white fade from the top."""
+    mask = digit_mask(char, pixels * SS, PAD * SS)
+    width = round(DIGITS[char][0] * STRETCH * pixels / HEIGHT, 2)
+    white = {**CLASSIC, "white_holes": True, "fill": [(0, (255, 255, 255)), (1, (255, 255, 255))]}
+    rim = sticker(mask, PAD * SS, pixels * SS, white, seed=ord(char))
+    layers = {"rim": rim}
+    for name in ("fill", "fade"):
+        layers[name] = color_mask(mask, PAD * SS, pixels * SS, fades=name == "fade")
+    return {name: trim(image, PAD, PAD + pixels, width) for name, image in layers.items()}
 
 
 def trim(image, left, baseline, width):
@@ -121,6 +143,10 @@ def sprites():
             result[f"{name}/{char}"] = digit(char, style, BODY)
             if char.isdigit():
                 result[f"{name}/big/{char}"] = digit(char, style, BIG)
+    for char in DIGITS:
+        for size, pixels in (("", BODY), ("big/", BIG)) if char.isdigit() else (("", BODY),):
+            for layer, sprite in tint_layers(char, pixels).items():
+                result[f"{layer}/{size}{char}"] = sprite
     for text in WORDS:
         result[f"word/{text}"] = word(text)
     flash = burst(176)
@@ -166,13 +192,41 @@ def showcase(items):
     return sheet
 
 
+def tinted(sprite, color):
+    """What the game does with a layer: multiply it by one color."""
+    data = np.array(sprite["image"], float)
+    data[..., :3] *= np.array(ImageColor.getrgb(color)) / 255
+    return Image.fromarray(data.round().astype(np.uint8), "RGBA")
+
+
+def type_chart(items, columns=5, digits="1234"):
+    """The color of every damage type, put together from the same layers as in the game."""
+    cell_w, cell_h, font = 300, 162, ImageFont.truetype(str(HERE / "LuckiestGuy-Regular.ttf"), 26)
+    rows = -(-len(TYPES) // columns)
+    chart = Image.new("RGBA", (columns * cell_w, rows * cell_h), (46, 50, 62, 255))
+    draw = ImageDraw.Draw(chart)
+    for index, (name, (top, bottom)) in enumerate(TYPES.items()):
+        left, base = index % columns * cell_w + 30, index // columns * cell_h + 108
+        draw.text((index % columns * cell_w + cell_w // 2, base + 22), name, font=font, fill="white", anchor="mt")
+        for place, char in enumerate(digits):
+            size = "big/" if place == 0 else ""
+            for layer, color in (("rim", "#ffffff"), ("fill", bottom), ("fade", top)):
+                sprite = items[f"{layer}/{size}{char}"]
+                chart.alpha_composite(tinted(sprite, color), (round(left) - sprite["ox"] + 12, base - sprite["oy"] + place % 2 * 7))
+            left += sprite["advance"] - BODY * 0.1
+    return chart
+
+
 def main():
     items = sprites()
+    type_chart(items).save(HERE / "damage-types.png", optimize=True)
     showcase(items).save(HERE / "sprite-sheet.png", optimize=True)
     used = {k: v for k, v in items.items() if not k.startswith("word/") or k[5:] in GAME_WORDS}
     atlas, metrics = pack(used)
     atlas.save(HERE / "atlas.png", optimize=True)
-    document = {"width": atlas.width, "height": atlas.height, "body": BODY, "big": BIG, "glyphs": metrics}
+    document = {"width": atlas.width, "height": atlas.height, "body": BODY, "big": BIG,
+                "types": {name: {"top": int(top[1:], 16), "bottom": int(bottom[1:], 16)} for name, (top, bottom) in TYPES.items()},
+                "glyphs": metrics}
     (HERE / "atlas.json").write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"{len(metrics)} sprites, atlas {atlas.width}x{atlas.height}")
 
