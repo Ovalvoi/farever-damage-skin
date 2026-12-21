@@ -54,6 +54,7 @@ jobs:
         run: |
           cp configFormats.json build/hlx/mods/damage-skin/
           cp LICENSE build/hlx/mods/damage-skin/
+          cp art/LuckiestGuy-LICENSE.txt build/hlx/mods/damage-skin/
           cd build && zip -r farever-damage-skin.zip hlx
       - uses: actions/upload-artifact@v4
         with:
